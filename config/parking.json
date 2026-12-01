@@ -1,19 +1,86 @@
 {
-  "survey_speed_m_s": 1.58,
-  "survey_return_speed_m_s": 0.85,
-  "inspection_speed_m_s": 0.85,
-  "approach_speed_m_s": 0.55,
-  "reverse_speed_m_s": 0.40,
-  "planning_radius_m": 4.75,
-  "grid_resolution_m": 0.12,
-  "parking_clearance_m": 0.10,
-  "braking_m_s2": 0.34,
-  "reaction_time_s": 0.30,
-  "runtime_clearance_m": 0.09,
-  "pedestrian_expansion_m": 0.12,
-  "obstacle_wait_s": 7.0,
-  "mission_timeout_s": 650.0,
-  "final_position_m": 0.32,
-  "final_yaw_deg": 10.0,
-  "standstill_s": 1.5
+  "vehicle": {
+    "rear": 0.588,
+    "front": 2.4107,
+    "half_width": 1.06,
+    "wheelbase": 1.8652,
+    "max_steer": 0.45
+  },
+  "explore": {
+    "cruise_speed_m_s": 1.2,
+    "turn_speed_m_s": 0.7,
+    "turn_radius_m": 4.6,
+    "turn_side": 1,
+    "side_distance_m": 3.5,
+    "lookahead_m": 4.0
+  },
+  "bay": {
+    "row_distance_m": [1.5, 6.5],
+    "probe_depth_m": 0.6,
+    "min_opening_m": 1.4,
+    "search_behind_m": 4.0,
+    "search_ahead_m": 7.0,
+    "max_bay_depth_m": 6.0,
+    "max_protrusion_m": 0.4,
+    "rear_clearance_m": 0.3,
+    "side_margin_m": 0.15,
+    "min_free_fraction": 0.85,
+    "sweep_margin_m": 0.12,
+    "bay_margin_m": 0.1,
+    "min_sweep_observed": 0.7,
+    "lane_offsets_m": [0.0, 0.5, 1.0, -0.4],
+    "radius_margin_m": 0.6,
+    "max_radius_m": 6.2
+  },
+  "track": {
+    "lookahead_forward_m": 2.0,
+    "lookahead_reverse_m": 1.4,
+    "speed_forward_m_s": 0.8,
+    "speed_reverse_m_s": 0.4,
+    "min_speed_m_s": 0.08,
+    "decel_m_s2": 0.4,
+    "max_tracking_error_m": 0.9
+  },
+  "guard": {
+    "decel_m_s2": 0.8,
+    "reaction_s": 0.2,
+    "guard_margin_m": 0.5,
+    "guard_parking_margin_m": 0.05,
+    "guard_side_margin_m": 0.1
+  },
+  "localisation": {
+    "max_position_std_m": 0.25,
+    "max_heading_std_deg": 5.0,
+    "max_slam_disagreement_m": 0.4,
+    "max_slam_disagreement_deg": 6.0,
+    "max_pose_age_s": 1.0,
+    "correction_smoothing": 0.3
+  },
+  "pf": {
+    "particle_count": 500,
+    "random_seed": 12,
+    "initial_position_std_m": 0.2,
+    "initial_heading_std_deg": 4.0,
+    "translation_std_per_sqrt_m": 0.035,
+    "translation_std_per_rad": 0.015,
+    "rotation_std_rad_per_sqrt_m": 0.012,
+    "rotation_std_rad_per_rad": 0.04,
+    "laser_sigma_m": 0.18,
+    "random_measurement_probability": 0.08,
+    "max_beams": 48,
+    "min_beams": 12,
+    "laser_max_range_m": 25.0,
+    "resample_ess_fraction": 0.5,
+    "occupied_threshold": 65,
+    "max_obstacle_distance_m": 2.0,
+    "update_interval_s": 0.18,
+    "display_particles": 100,
+    "robot_frame": "rear_axle",
+    "map_refresh_interval_s": 2.0
+  },
+  "mission": {
+    "timeout_s": 900.0,
+    "bay_check_interval_s": 1.0,
+    "standstill_s": 1.5
+  }
 }

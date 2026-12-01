@@ -1,247 +1,143 @@
+import cmath
 import math
+
 import numpy as np
-from .geometry import wrap, exploration_route, bicycle
 
-class StreamWatchdog:
+from .geometry import to_local, wrap
 
-    def __init__(self, names, timeout=15):
-        self.names = set(names)
-        self.samples = {}
-        self.bad_since = None
-        self.last_sim = None
-        self.timeout = timeout
 
-    def feed(self, name, stamp, wall, valid=True):
-        self.samples[name] = (stamp, wall, valid)
+def dominant_axis(points, max_gap=0.6):
+    if len(points) < 10:
+        return 0.0, 0.0
+    d = np.diff(points, axis=0)
+    length = np.hypot(d[:, 0], d[:, 1])
+    keep = (length > 0.03) & (length < max_gap)
+    if keep.sum() < 5:
+        return 0.0, 0.0
+    vote = np.sum(length[keep]*np.exp(4j*np.arctan2(d[keep, 1], d[keep, 0])))
+    return cmath.phase(vote)/4, abs(vote)/length[keep].sum()
 
-    def ready(self, sim, wall):
-        if self.last_sim is not None and sim < self.last_sim - 0.05:
-            raise ValueError('Simulation clock reset; restart the mission')
-        self.last_sim = sim
-        good = self.names <= self.samples.keys() and all((valid and -0.1 <= sim - stamp < 0.75 and (wall - arrival < 15) for name, (stamp, arrival, valid) in self.samples.items() if name in self.names))
-        if good:
-            self.bad_since = None
-            return True
-        if self.bad_since is None:
-            self.bad_since = wall
-        if wall - self.bad_since > self.timeout:
-            raise ValueError('Missing, invalid or stale sensor stream')
-        return False
+
+class AisleFollower:
+    def __init__(self, vehicle, cfg):
+        self.vehicle, self.cfg = vehicle, cfg
+        self.axis = None
+        self.mode, self.turn_goal = "follow", None
+
+    def aisle_heading(self, yaw):
+        k = round((yaw - self.axis)/(math.pi/2))
+        return wrap(self.axis + k*math.pi/2)
+
+    def update(self, points, yaw):
+        cfg, vehicle = self.cfg, self.vehicle
+        angle, confidence = dominant_axis(points)
+        if confidence > 0.25:
+            sample = cmath.exp(4j*(yaw + angle))
+            self.axis = (cmath.phase(sample)/4 if self.axis is None else
+                         cmath.phase(cmath.exp(4j*self.axis)*0.85 + sample*0.15)/4)
+        if self.axis is None:
+            return 0.0, 0.0
+        heading = self.aisle_heading(yaw)
+        relative = wrap(heading - yaw)
+        local = to_local((0.0, 0.0, relative), points)
+        x, y = local[:, 0], local[:, 1]
+        window = (x > -0.5) & (x < 4.5)
+        sides = {}
+        for name, mask in (("left", window & (y > 0.3) & (y < 9)), ("right", window & (y < -0.3) & (y > -9))):
+            sides[name] = float(np.percentile(np.abs(y[mask]), 20)) if mask.sum() >= 5 else None
+        ahead = (x > vehicle.front) & (np.abs(y) < vehicle.half_width + 0.5)
+        front = float(x[ahead].min()) if ahead.any() else math.inf
+        near = (x > front - 0.2) & (x < front + 1.0) & (np.abs(y) < 4.0)
+        span = float(np.ptp(y[near])) if near.sum() > 2 else 0.0
+        left, right = sides["left"], sides["right"]
+        nominal = cfg["side_distance_m"]
+        if left is not None and right is not None:
+            target = (left - right)/2
+        elif right is not None:
+            target = nominal - right
+        elif left is not None:
+            target = left - nominal
+        else:
+            target = 0.0
+        target = float(np.clip(target, -2.0, 2.0))
+
+        if self.mode == "follow" and front < cfg["turn_radius_m"] + nominal and span > 1.8:
+            self.mode = "turn"
+            self.turn_goal = wrap(heading + cfg["turn_side"]*math.pi/2)
+        if self.mode == "turn":
+            if abs(wrap(self.turn_goal - yaw)) < 0.12:
+                self.mode = "follow"
+            else:
+                return cfg["turn_speed_m_s"], cfg["turn_side"]/cfg["turn_radius_m"]
+
+        lookahead = cfg["lookahead_m"]
+        c, s = math.cos(relative), math.sin(relative)
+        ly = s*lookahead + c*target
+        curvature = 2*ly/(lookahead**2 + target**2)
+        slow = np.interp(front, [cfg["turn_radius_m"] + nominal, 15.0],
+                         [cfg["turn_speed_m_s"], cfg["cruise_speed_m_s"]])
+        return float(slow), float(np.clip(curvature, -1/vehicle.min_radius, 1/vehicle.min_radius))
+
 
 class PathTracker:
+    def __init__(self, legs, vehicle, cfg):
+        self.legs = [(d, np.asarray(p, dtype=float)) for d, p in legs if len(p) >= 2]
+        self.vehicle, self.cfg = vehicle, cfg
+        self.leg, self.index, self.waiting = 0, 0, False
 
-    def __init__(self, path, robot, direction=1):
-        self.path = np.asarray(path)
-        self.robot = robot
-        self.direction = direction
-        self.index = 0
-        self.complete = False
-        self.rear = self.path[:, :2] - robot['wheelbase'] / 2 * np.column_stack((np.cos(self.path[:, 2]), np.sin(self.path[:, 2])))
+    @property
+    def on_last_leg(self):
+        return self.leg == len(self.legs) - 1
 
-    def step(self, pose):
-        if self.complete:
-            return (0.0, 0.0)
-        wb = self.robot['wheelbase']
-        rear = np.asarray(pose[:2]) - wb / 2 * np.array([math.cos(pose[2]), math.sin(pose[2])])
-        end = min(len(self.path), self.index + 60)
-        nearest = self.index + int(np.argmin(np.linalg.norm(self.rear[self.index:end] - rear, axis=1)))
-        self.index = max(self.index, nearest)
-        remaining = float(np.linalg.norm(rear - self.rear[-1]))
-        heading = abs(wrap(pose[2] - self.path[-1, 2]))
-        if self.index >= len(self.path) - 5 and remaining < 0.045 and (heading < math.radians(3)):
-            self.complete = True
-            return (0.0, 0.0)
-        if self.index >= len(self.path) - 3 and remaining < 0.12 and (heading > math.radians(7)):
-            raise ValueError('Endpoint heading outside tolerance')
-        target = self.index
-        lookahead = 0.9 if self.direction > 0 else 0.75
-        while target < len(self.path) - 1 and np.linalg.norm(self.rear[target] - rear) < lookahead:
-            target += 1
-        delta = self.rear[target] - rear
-        lateral = -math.sin(pose[2]) * delta[0] + math.cos(pose[2]) * delta[1]
-        curvature = float(np.clip(2 * lateral / max(float(delta @ delta), 0.01), -self.robot['curvature_limit'], self.robot['curvature_limit']))
-        maximum = self.robot['max_forward_speed'] if self.direction > 0 else self.robot['max_reverse_speed']
-        speed = maximum * (0.76 if abs(curvature) > 0.08 else 1.0)
-        if self.index >= len(self.path) - 60:
-            speed = min(speed, max(0.035, 0.6 * remaining))
-        return (self.direction * speed, self.direction * speed * curvature)
-
-    def deviation(self, pose):
-        return float(np.linalg.norm(self.path[self.index, :2] - pose[:2]))
-
-class ObstacleGuard:
-
-    def __init__(self, robot, timeout=45):
-        self.robot = robot
-        self.timeout = timeout
-        self.since = None
-        self.events = []
-        self.blocking_point = None
-
-    def check(self, cloud, v, w, now):
-        if abs(v) < 1e-08:
-            return False
-        g = self.robot
-        horizon = 0.5 + abs(v) * 0.4 + v * v / 0.8
-        k = w / v
-        cloud = np.asarray(cloud).reshape(-1, 2)
-        radius = math.hypot(g['length'] / 2 + 0.18, g['width'] / 2 + 0.18) + horizon * 1.3
-        cloud = cloud[np.sum(cloud ** 2, axis=1) < radius ** 2]
-        hit = False
-        self.blocking_point = None
-        for d in np.linspace(0, math.copysign(horizon, v), max(3, math.ceil(horizon / 0.05))):
-            p = bicycle([0, 0, 0], d, k, g['wheelbase'])
-            dx = cloud[:, 0] - p[0]
-            dy = cloud[:, 1] - p[1]
-            c, s = (math.cos(p[2]), math.sin(p[2]))
-            inside = (abs(c * dx + s * dy) < g['length'] / 2 + 0.18) & (abs(-s * dx + c * dy) < g['width'] / 2 + 0.18)
-            if np.any(inside):
-                hit = True
-                self.blocking_point = cloud[np.flatnonzero(inside)[0]].tolist()
-                break
-        if hit:
-            if self.since is None:
-                self.since = now
-                self.events.append(('obstacle_stop', now))
-            if now - self.since > self.timeout:
-                raise ValueError('Obstacle did not clear within the stopping budget')
-        elif self.since is not None:
-            self.events.append(('obstacle_clear', now))
-            self.since = None
-        return hit
-
-class Mission:
-
-    def __init__(self, config, slam, dynamics):
-        self.config = config
-        self.slam = slam
-        self.dynamics = dynamics
-        self.path, self.entry_end, self.lap_ranges = exploration_route(config)
-        self.tracker = PathTracker(self.path, config['robot'])
-        self.guard = ObstacleGuard(config['robot'], config['safety']['obstacle_timeout'])
-        self.state = 'OBSERVE'
-        self.events = []
-        self.laps = 0
-        self.first_time = None
-        self.stop_time = None
-        self.decisions = []
-        self.candidates = []
-        self.plan = None
-        self.goal = None
-        self.completed = False
-        self.assessment = None
-        self.assessment_grid = None
-        self.observation_history = None
-        self.recorded = []
-        self.last_recorded = None
-        self.progress_time = None
-        self.progress_pose = None
-        self.last_stop_reason = None
-        self.guard_event_count = 0
-
-    def event(self, name, now, **details):
-        self.events.append({'event': name, 'time_s': round(now, 4), **details})
-
-    def step(self, pose, cloud, now, speed=0.0):
-        self.last_stop_reason = None
-        if self.first_time is None:
-            self.first_time = now
-            self.event('mission_started', now)
-        if now - self.first_time > self.config['safety']['mission_timeout']:
-            raise ValueError('Mission time budget exceeded')
-        if self.completed:
-            return (0.0, 0.0)
-        if self.last_recorded is None or math.dist(pose[:2], self.last_recorded[:2]) > 0.06:
-            self.recorded.append(list(pose))
-            self.last_recorded = list(pose)
-        if self.state == 'OBSERVE':
-            v, w = self.tracker.step(pose)
-            while self.laps < len(self.lap_ranges) and self.tracker.index >= self.lap_ranges[self.laps][1]:
-                self.laps += 1
-                self.event('lap_complete', now, lap=self.laps)
-            if self.tracker.complete:
-                while self.laps < len(self.lap_ranges):
-                    self.laps += 1
-                    self.event('lap_complete', now, lap=self.laps)
-                self.state = 'SETTLE'
-                self.stop_time = now
-                self.event('mapping_complete', now, scans=self.slam.scans)
-                return (0.0, 0.0)
-        elif self.state == 'SETTLE':
-            self.last_stop_reason = 'SETTLING_BEFORE_ASSESSMENT'
-            if now - self.stop_time < 1.5 or abs(speed) > 0.035:
-                return (0.0, 0.0)
-            self.assess(pose, now)
-            return (0.0, 0.0)
-        elif self.state == 'PARK':
-            v, w = self.tracker.step(pose)
-            if self.tracker.complete:
-                self.state = 'HOLD'
-                self.stop_time = now
-                self.event('parking_target_reached', now)
-                return (0.0, 0.0)
-        elif self.state == 'HOLD':
-            self.last_stop_reason = 'STATIONARY_PARKING_HOLD'
-            if math.dist(pose[:2], self.goal[:2]) > 0.2 or abs(wrap(pose[2] - self.goal[2])) > math.radians(5):
-                raise ValueError('Parked pose moved outside tolerance during hold')
-            if now - self.stop_time >= self.config['safety']['hold_s'] and abs(speed) < 0.025:
-                self.completed = True
-                self.state = 'COMPLETE'
-                self.last_stop_reason = 'PARKING_COMPLETE'
-                self.event('parked_and_held', now)
-            return (0.0, 0.0)
+    def update(self, pose, speed):
+        if self.leg >= len(self.legs):
+            return 0.0, 0.0, "done"
+        direction, points = self.legs[self.leg]
+        window = points[self.index:self.index + 40, :2]
+        distances = np.hypot(window[:, 0] - pose[0], window[:, 1] - pose[1])
+        self.index += int(np.argmin(distances))
+        error = float(distances.min())
+        end = points[-1]
+        past_end = direction*to_local(end, [pose[:2]])[0][0] > -0.03
+        if self.waiting or past_end or self.index >= len(points) - 1:
+            self.waiting = True
+            if abs(speed) > 0.05:
+                return 0.0, 0.0, "stop"
+            self.leg, self.index, self.waiting = self.leg + 1, 0, False
+            return 0.0, 0.0, "done" if self.leg >= len(self.legs) else "stop"
+        if error > self.cfg["max_tracking_error_m"]:
+            return 0.0, 0.0, "deviated"
+        lookahead = self.cfg["lookahead_forward_m" if direction > 0 else "lookahead_reverse_m"]
+        steps = np.concatenate(([0.0], np.cumsum(np.hypot(*np.diff(points[self.index:, :2], axis=0).T))))
+        remaining = float(steps[-1])
+        if remaining > lookahead:
+            target = points[self.index + int(np.searchsorted(steps, lookahead))][:2]
         else:
-            return (0.0, 0.0)
-        if self.tracker.deviation(pose) > 0.7:
-            raise ValueError('Tracking deviation exceeds the allowed corridor')
-        blocked = self.guard.check(cloud, v, w, now)
-        for name, timestamp in self.guard.events[self.guard_event_count:]:
-            self.event(name, timestamp, blocking_point_body_m=self.guard.blocking_point)
-        self.guard_event_count = len(self.guard.events)
-        if blocked:
-            self.last_stop_reason = 'OBSTACLE_IN_STOPPING_PATH'
-            self.progress_time = now
-            return (0.0, 0.0)
-        if self.progress_pose is None or math.dist(pose[:2], self.progress_pose) > 0.05:
-            self.progress_pose = list(pose[:2])
-            self.progress_time = now
-        elif self.progress_time is not None and now - self.progress_time > 15:
-            raise ValueError('No measured motion despite a drive command')
-        return (v, w)
+            extra = direction*(lookahead - remaining)
+            target = end[:2] + extra*np.array([math.cos(end[2]), math.sin(end[2])])
+        lx, ly = to_local(pose, [target])[0]
+        curvature = 2*ly/(lx*lx + ly*ly)
+        limit = self.cfg["speed_forward_m_s" if direction > 0 else "speed_reverse_m_s"]
+        v = max(self.cfg["min_speed_m_s"], min(limit, math.sqrt(2*self.cfg["decel_m_s2"]*remaining)))
+        return direction*v, float(np.clip(curvature, -1/self.vehicle.min_radius,
+                                          1/self.vehicle.min_radius)), "track"
 
-    def assess(self, pose, now):
-        from .perception import CandidateGenerator, Assessor
-        from .planning import ReversePlanner
-        from .mapping import CollisionGrid, OccupancyGrid
-        self.dynamics.suppress_static(self.slam.grid)
-        g = self.config['robot']
-        margin = self.config['planning']['margin'] + min(0.08, 2 * self.slam.sigma)
-        frozen = OccupancyGrid(self.config['mapping'])
-        frozen.logodds[:] = self.slam.grid.logodds
-        frozen.observed[:] = self.slam.grid.observed
-        frozen.hits[:] = self.slam.grid.hits
-        frozen.revision = self.slam.grid.revision
-        self.assessment_grid = frozen
-        self.observation_history = np.asarray(self.recorded).copy()
-        collision = CollisionGrid(frozen, g['length'], g['width'], margin)
-        generator = CandidateGenerator(self.config)
-        self.candidates = generator.generate(frozen, self.path, self.entry_end)
-        planner = ReversePlanner(self.config, collision)
-        assessor = Assessor(self.config, collision, planner, self.dynamics)
-        self.assessment = {'map_revision': self.slam.grid.revision, 'margin_m': margin, 'candidate_count': len(self.candidates)}
-        for candidate in self.candidates:
-            decision = assessor.assess(candidate, pose, np.asarray(self.recorded), now)
-            self.decisions.append(decision)
-            self.event('candidate_decision', now, candidate=candidate['id'], decision=decision['decision'], reason=decision['reason'])
-            if decision['decision'] == 'ACCEPT':
-                self.plan = decision.pop('_path')
-                self.goal = decision['goal_pose']
-                self.tracker = PathTracker(self.plan, g, -1)
-                self.state = 'PARK'
-                self.progress_pose = None
-                self.progress_time = None
-                self.event('reverse_parking_started', now, candidate=candidate['id'], samples=len(self.plan))
-                return
-        self.state = 'NO_SAFE_SPACE'
-        self.event('no_validated_parking_space', now)
-        raise ValueError('No candidate passed observed-space, geometry, dynamic and manoeuvre checks')
+
+def path_blocked(points, speed, curvature, vehicle, cfg, parking=False):
+    if abs(speed) < 1e-3 or not len(points):
+        return math.inf
+    margin = cfg["guard_parking_margin_m" if parking else "guard_margin_m"]
+    reach = speed*speed/(2*cfg["decel_m_s2"]) + abs(speed)*cfg["reaction_s"] + margin
+    direction = math.copysign(1.0, speed)
+    nearby = points[np.hypot(points[:, 0], points[:, 1]) < reach + vehicle.front + 2]
+    if not len(nearby):
+        return math.inf
+    for s in np.arange(0.0, reach + 0.1, 0.1):
+        if abs(curvature) > 1e-4:
+            yaw = direction*s*curvature
+            pose = (math.sin(yaw)/curvature, (1 - math.cos(yaw))/curvature, yaw)
+        else:
+            pose = (direction*s, 0.0, 0.0)
+        if vehicle.contains(pose, nearby, cfg["guard_side_margin_m"]).any():
+            return s
+    return math.inf

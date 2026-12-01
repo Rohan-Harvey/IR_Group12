@@ -1,18 +1,12 @@
 #!/usr/bin/env bash
 set -eo pipefail
-if [[ ! -r /opt/ros/jazzy/setup.bash ]]; then
-  printf '%s\n' 'ROS 2 Jazzy was not found at /opt/ros/jazzy. Run this script inside Ubuntu 24.04.' >&2
-  exit 1
-fi
-source /opt/ros/jazzy/setup.bash
-parking_project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-cd "$parking_project_dir"
-parking_check_args=()
-for parking_arg in "$@"; do
-  if [[ "$parking_arg" == "rviz:=false" ]]; then
-    parking_check_args+=(--no-rviz)
+[[ -n ${ROS_DISTRO:-} ]] || source /opt/ros/jazzy/setup.bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+cd "$(dirname -- "${BASH_SOURCE[0]}")"
+if [[ -e /dev/dxg && -z ${GALLIUM_DRIVER:-} && ${LIBGL_ALWAYS_SOFTWARE:-0} != 1 ]]; then
+  export GALLIUM_DRIVER=d3d12 MESA_LOADER_DRIVER_OVERRIDE=d3d12
+  if (nvidia-smi -L 2>/dev/null || /usr/lib/wsl/lib/nvidia-smi -L 2>/dev/null) | grep -q NVIDIA; then
+    export MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA
   fi
-done
-python3 scripts/check_runtime.py "${parking_check_args[@]}"
-printf '%s\n' 'Starting Gazebo, SLAM and autonomous parking. Stop this terminal with Ctrl+C.'
-exec ros2 launch launch/autonomous_parking.launch.py "$@"
+fi
+exec ros2 launch parking.launch.py "$@"
