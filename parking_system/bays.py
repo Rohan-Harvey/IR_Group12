@@ -3,7 +3,7 @@ import math
 
 import numpy as np
 
-from .geometry import compose, to_local, to_world, wrap
+from .geometry import compose, outline, to_local, to_world, wrap
 
 
 @dataclass
@@ -13,9 +13,12 @@ class Bay:
     goal: tuple
     decision: str = "pending"
     detail: dict = field(default_factory=dict)
+    width: float = math.nan
+    depth: float = math.nan
     id: int = 0
-    clear_count: int = 0
+    checks: list = field(default_factory=list)
     blocked_until: float = -1.0
+    seen: list = field(default_factory=list)
 
 
 @dataclass
@@ -24,19 +27,10 @@ class Plan:
     radius: float
 
 
-def _footprint_outline(vehicle, margin, step=0.1):
-    r, f, w = vehicle.rear + margin, vehicle.front + margin, vehicle.half_width + margin
-    xs = np.arange(-r, f + 1e-9, step)
-    ys = np.arange(-w, w + 1e-9, step)
-    return np.vstack([np.column_stack((xs, np.full_like(xs, -w))),
-                      np.column_stack((xs, np.full_like(xs, w))),
-                      np.column_stack((np.full_like(ys, -r), ys)),
-                      np.column_stack((np.full_like(ys, f), ys))])
-
-
-def swept_points(poses, vehicle, margin):
-    outline = _footprint_outline(vehicle, margin)
-    return np.vstack([to_world(p, outline) for p in poses])
+def swept_points(poses, vehicle, margin, rear_margin=None):
+    rear = vehicle.rear + (margin if rear_margin is None else rear_margin)
+    edge = outline(-rear, vehicle.front + margin, -vehicle.half_width - margin, vehicle.half_width + margin, 0.1)
+    return np.vstack([to_world(p, edge) for p in poses])
 
 
 def row_line(grid, frame, side, x_range=(-4.0, 16.0), reach=9.0):
@@ -51,9 +45,21 @@ def row_line(grid, frame, side, x_range=(-4.0, 16.0), reach=9.0):
     return float(np.nanpercentile(hits, 15))
 
 
+def settled(bay, needed=3, window=4):
+    bay.checks = (bay.checks + [bay.decision == "accept"])[-window:]
+    return bay.checks[-1] and sum(bay.checks) >= needed
+
+
+def merge(bay, found, keep=5):
+    bay.seen = (bay.seen + [found.mouth[:2]])[-keep:]
+    dx, dy = np.median(bay.seen, axis=0) - found.mouth[:2]
+    bay.mouth = (found.mouth[0] + dx, found.mouth[1] + dy, found.mouth[2])
+    bay.goal = None if found.goal is None else (found.goal[0] + dx, found.goal[1] + dy, found.goal[2])
+    bay.decision, bay.detail, bay.width, bay.depth = found.decision, found.detail, found.width, found.depth
+
+
 def detect(grid, pose, aisle_yaw, vehicle, cfg):
     frame = (pose[0], pose[1], aisle_yaw)
-    needed = 2*vehicle.half_width + 2*cfg["side_margin_m"]
     lo, hi, step = -cfg["search_behind_m"], cfg["search_ahead_m"], 0.05
     xs = np.arange(lo, hi, step)
     found = []
@@ -75,13 +81,7 @@ def detect(grid, pose, aisle_yaw, vehicle, cfg):
             if not (np.any((walls < run[0]) & (walls > run[0] - 0.6)) and
                     np.any((walls > run[-1]) & (walls < run[-1] + 0.6))):
                 continue
-            xc = (run[0] + run[-1])/2
-            if width < needed:
-                bay = Bay(mouth=_bay_frame(frame, side, row, xc)[:2] + (frame[2],), side=side,
-                          goal=None, decision="reject_too_narrow",
-                          detail={"opening_m": round(width, 2), "needed_m": round(needed, 2)})
-                found.append(bay)
-                continue
+            xc = _centre(grid, frame, side, row, (run[0] + run[-1])/2)
             mouth = _bay_frame(frame, side, row, xc)
             inside = to_world(mouth, [(0.3, 0.0)])[0]
             depth = grid.ray(inside, mouth[2], cfg["max_bay_depth_m"])
@@ -89,11 +89,22 @@ def detect(grid, pose, aisle_yaw, vehicle, cfg):
                 continue
             depth += 0.3
             bay = _make_bay(frame, side, row, xc, depth, vehicle, cfg)
-            if depth < vehicle.length + cfg["rear_clearance_m"] - cfg["max_protrusion_m"]:
+            bay.width, bay.depth = float(width), depth
+            if depth < vehicle.length + cfg["rear_clearance_m"]:
                 bay.goal, bay.decision = None, "reject_obstructed"
                 bay.detail = {"final_pose_only": "reject", "free_depth_m": round(depth, 2)}
             found.append(bay)
     return found
+
+
+def _centre(grid, frame, side, row, xc):
+    middles = []
+    for depth in (0.6, 1.2, 1.8):
+        start = to_world(frame, [(xc, side*(row + depth))])[0]
+        ahead, behind = grid.ray(start, frame[2], 3.0), grid.ray(start, frame[2] + math.pi, 3.0)
+        if ahead is not None and behind is not None:
+            middles.append(xc + (ahead - behind)/2)
+    return float(np.median(middles)) if middles else xc
 
 
 def _runs(values, gap):
@@ -118,9 +129,9 @@ def _make_bay(frame, side, row, xc, depth, vehicle, cfg):
     return Bay(mouth=(bay[0], bay[1], frame[2]), side=side, goal=goal)
 
 
-def final_pose_check(grid, bay, vehicle, cfg):
-    m = cfg["side_margin_m"]
-    body = grid.rectangle(bay.goal, -vehicle.rear - m, vehicle.front,
+def final_pose_check(grid, bay, vehicle, cfg, margin=0.0):
+    m = cfg["side_margin_m"] + margin
+    body = grid.rectangle(bay.goal, -vehicle.rear - margin, vehicle.front,
                           -vehicle.half_width - m, vehicle.half_width + m)
     occupied, free = grid.summary(body)
     return occupied == 0 and free >= cfg["min_free_fraction"], occupied, free
@@ -164,12 +175,12 @@ def _lane_change(x0, y0, x1, y1, step):
     return [(float(x), float(y), float(h)) for x, y, h in zip(xs, ys, np.arctan(slope))]
 
 
-def sweep_check(grid, plan, vehicle, cfg):
+def sweep_check(grid, plan, vehicle, cfg, margin=0.0):
     *approach, (_, reverse) = plan.legs
     for _, poses in approach:
-        if grid.classify(swept_points(poses, vehicle, cfg["sweep_margin_m"]))[0].any():
+        if grid.classify(swept_points(poses, vehicle, cfg["sweep_margin_m"] + margin))[0].any():
             return False, "approach_sweep_collides"
-    occupied, free = grid.classify(swept_points(reverse, vehicle, cfg["bay_margin_m"]))
+    occupied, free = grid.classify(swept_points(reverse, vehicle, cfg["bay_margin_m"] + margin, margin))
     if occupied.any():
         return False, "reverse_sweep_collides"
     if free.mean() < cfg["min_sweep_observed"]:
@@ -177,9 +188,9 @@ def sweep_check(grid, plan, vehicle, cfg):
     return True, "clear"
 
 
-def assess(grid, bay, pose, vehicle, cfg):
-    final_ok, occupied, free = final_pose_check(grid, bay, vehicle, cfg)
-    report = {"final_pose_only": "accept" if final_ok else "reject",
+def assess(grid, bay, pose, vehicle, cfg, margin=0.0, check_path=True):
+    final_ok, occupied, free = final_pose_check(grid, bay, vehicle, cfg, margin)
+    report = {"final_pose_only": "accept" if final_ok else "reject", "extra_margin_m": round(margin, 3),
               "final_occupied_cells": occupied, "final_free_fraction": round(free, 3)}
     if not final_ok:
         bay.decision = "reject_final_pose"
@@ -194,7 +205,7 @@ def assess(grid, bay, pose, vehicle, cfg):
             plan = reverse_entry(bay, pose, float(radius), lane_y, vehicle)
             if plan is None:
                 continue
-            ok, reason = sweep_check(grid, plan, vehicle, cfg)
+            ok, reason = sweep_check(grid, plan, vehicle, cfg, margin) if check_path else (True, "not_checked")
             reasons.append(reason)
             if ok:
                 best = plan

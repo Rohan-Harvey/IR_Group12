@@ -1,2 +1,4 @@
-results/
+results/*
+!results/trials/
+!results/no_margin/
 __pycache__/

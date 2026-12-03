@@ -20,8 +20,8 @@
     "min_opening_m": 1.4,
     "search_behind_m": 4.0,
     "search_ahead_m": 7.0,
+    "recentre_behind_m": 8.0,
     "max_bay_depth_m": 6.0,
-    "max_protrusion_m": 0.4,
     "rear_clearance_m": 0.3,
     "side_margin_m": 0.15,
     "min_free_fraction": 0.85,
@@ -39,14 +39,17 @@
     "speed_reverse_m_s": 0.4,
     "min_speed_m_s": 0.08,
     "decel_m_s2": 0.4,
-    "max_tracking_error_m": 0.9
+    "max_tracking_error_m": 0.9,
+    "kerb_window_m": 1.0
   },
   "guard": {
     "decel_m_s2": 0.8,
     "reaction_s": 0.2,
     "guard_margin_m": 0.5,
     "guard_parking_margin_m": 0.05,
-    "guard_side_margin_m": 0.1
+    "guard_side_margin_m": 0.1,
+    "accel_m_s2": 0.6,
+    "give_up_s": 5.0
   },
   "localisation": {
     "max_position_std_m": 0.25,
@@ -81,6 +84,25 @@
   "mission": {
     "timeout_s": 900.0,
     "bay_check_interval_s": 1.0,
-    "standstill_s": 1.5
+    "standstill_s": 1.5,
+    "final_position_tolerance_m": 0.3,
+    "final_heading_tolerance_deg": 5.0
+  },
+  "people": {
+    "map_clearance_m": 0.35,
+    "min_points": 3,
+    "stop_side_m": 1.2,
+    "personal_space_m": 1.0,
+    "stop_extra_m": 1.0,
+    "clear_s": 1.0,
+    "slow_distance_m": 6.0,
+    "slow_side_m": 1.5,
+    "slow_speed_m_s": 0.3,
+    "ignore_radius_m": 0.6
+  },
+  "uncertainty": {
+    "k_sigma": 2.0,
+    "map_sigma_m": 0.025,
+    "max_extra_margin_m": 0.3
   }
 }

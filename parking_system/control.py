@@ -47,7 +47,7 @@ class AisleFollower:
             sides[name] = float(np.percentile(np.abs(y[mask]), 20)) if mask.sum() >= 5 else None
         ahead = (x > vehicle.front) & (np.abs(y) < vehicle.half_width + 0.5)
         front = float(x[ahead].min()) if ahead.any() else math.inf
-        near = (x > front - 0.2) & (x < front + 1.0) & (np.abs(y) < 4.0)
+        near = (x > front - 0.2) & (x < front + 1.0) & (np.abs(y) < vehicle.half_width + 0.5)
         span = float(np.ptp(y[near])) if near.sum() > 2 else 0.0
         left, right = sides["left"], sides["right"]
         nominal = cfg["side_distance_m"]
@@ -83,7 +83,7 @@ class PathTracker:
     def __init__(self, legs, vehicle, cfg):
         self.legs = [(d, np.asarray(p, dtype=float)) for d, p in legs if len(p) >= 2]
         self.vehicle, self.cfg = vehicle, cfg
-        self.leg, self.index, self.waiting = 0, 0, False
+        self.leg, self.index, self.waiting, self.remaining = 0, 0, False, math.inf
 
     @property
     def on_last_leg(self):
@@ -109,7 +109,7 @@ class PathTracker:
             return 0.0, 0.0, "deviated"
         lookahead = self.cfg["lookahead_forward_m" if direction > 0 else "lookahead_reverse_m"]
         steps = np.concatenate(([0.0], np.cumsum(np.hypot(*np.diff(points[self.index:, :2], axis=0).T))))
-        remaining = float(steps[-1])
+        remaining = self.remaining = float(steps[-1])
         if remaining > lookahead:
             target = points[self.index + int(np.searchsorted(steps, lookahead))][:2]
         else:
@@ -123,13 +123,11 @@ class PathTracker:
                                           1/self.vehicle.min_radius)), "track"
 
 
-def path_blocked(points, speed, curvature, vehicle, cfg, parking=False):
+def path_blocked(points, speed, curvature, vehicle, reach, side_margin):
     if abs(speed) < 1e-3 or not len(points):
         return math.inf
-    margin = cfg["guard_parking_margin_m" if parking else "guard_margin_m"]
-    reach = speed*speed/(2*cfg["decel_m_s2"]) + abs(speed)*cfg["reaction_s"] + margin
     direction = math.copysign(1.0, speed)
-    nearby = points[np.hypot(points[:, 0], points[:, 1]) < reach + vehicle.front + 2]
+    nearby = points[np.hypot(points[:, 0], points[:, 1]) < reach + vehicle.front + side_margin + 2]
     if not len(nearby):
         return math.inf
     for s in np.arange(0.0, reach + 0.1, 0.1):
@@ -138,6 +136,13 @@ def path_blocked(points, speed, curvature, vehicle, cfg, parking=False):
             pose = (math.sin(yaw)/curvature, (1 - math.cos(yaw))/curvature, yaw)
         else:
             pose = (direction*s, 0.0, 0.0)
-        if vehicle.contains(pose, nearby, cfg["guard_side_margin_m"]).any():
+        if vehicle.contains(pose, nearby, side_margin).any():
             return s
     return math.inf
+
+
+def moving_clusters(points, min_points, radius=0.5):
+    if len(points) < min_points:
+        return points[:0]
+    d = np.hypot(*(points[:, None, :] - points[None, :, :]).transpose(2, 0, 1))
+    return points[(d < radius).sum(axis=1) >= min_points]

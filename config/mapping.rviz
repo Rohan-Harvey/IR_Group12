@@ -7,8 +7,8 @@ Visualization Manager:
   Class: ""
   Global Options:
     Background Color: 48; 48; 48
-    Fixed Frame: map
-    Frame Rate: 15
+    Fixed Frame: odom
+    Frame Rate: 10
   Displays:
     - Class: rviz_default_plugins/Grid
       Name: Grid
@@ -17,116 +17,83 @@ Visualization Manager:
       Plane Cell Count: 100
       Color: 95; 95; 95
       Alpha: 0.3
-      Reference Frame: <Fixed Frame>
-      Plane: XY
     - Class: rviz_default_plugins/PointCloud2
       Name: SLAM map
       Enabled: true
-      Alpha: 1
       Topic:
         Value: /map_preview
         Depth: 1
-        History Policy: Keep Last
-        Reliability Policy: Reliable
         Durability Policy: Transient Local
-      Queue Size: 2
       Style: Points
       Size (Pixels): 3
-      Size (m): 0.1
       Color Transformer: FlatColor
       Color: 235; 235; 235
-      Position Transformer: XYZ
-      Selectable: false
-      Decay Time: 0
+    - Class: rviz_default_plugins/PointCloud2
+      Name: People
+      Enabled: true
+      Topic:
+        Value: /parking/people
+        Depth: 1
+      Style: Points
+      Size (Pixels): 6
+      Color Transformer: FlatColor
+      Color: 255; 0; 255
     - Class: rviz_default_plugins/LaserScan
       Name: Laser
       Enabled: true
       Topic:
         Value: /scan
-        Depth: 5
-        History Policy: Keep Last
         Reliability Policy: Best Effort
-        Durability Policy: Volatile
-      Queue Size: 10
       Style: Points
       Size (Pixels): 3
-      Size (m): 0.04
-      Alpha: 1
       Color Transformer: FlatColor
       Color: 255; 55; 45
-      Position Transformer: XYZ
-      Selectable: false
-      Decay Time: 0
     - Class: rviz_default_plugins/LaserScan
       Name: Front low laser
       Enabled: true
       Topic:
         Value: /scan_low_front
-        Depth: 5
-        History Policy: Keep Last
         Reliability Policy: Best Effort
-        Durability Policy: Volatile
-      Queue Size: 10
       Style: Points
       Size (Pixels): 4
-      Size (m): 0.05
-      Alpha: 1
       Color Transformer: FlatColor
       Color: 40; 220; 255
-      Position Transformer: XYZ
-      Selectable: false
-      Decay Time: 0
     - Class: rviz_default_plugins/LaserScan
       Name: Rear low laser
       Enabled: true
       Topic:
         Value: /scan_low_rear
-        Depth: 5
-        History Policy: Keep Last
         Reliability Policy: Best Effort
-        Durability Policy: Volatile
-      Queue Size: 10
       Style: Points
       Size (Pixels): 4
-      Size (m): 0.05
-      Alpha: 1
       Color Transformer: FlatColor
       Color: 255; 175; 40
-      Position Transformer: XYZ
-      Selectable: false
-      Decay Time: 0
     - Class: rviz_default_plugins/RobotModel
       Name: LIMO
       Enabled: true
       Description Source: Topic
       Description Topic:
         Value: /robot_description
-        Depth: 1
-        History Policy: Keep Last
-        Reliability Policy: Reliable
         Durability Policy: Transient Local
-      Alpha: 1
     - Class: rviz_default_plugins/PoseArray
       Name: Particles
       Enabled: true
       Topic:
         Value: /parking/pf_particles
-        Depth: 1
-        History Policy: Keep Last
-        Reliability Policy: Reliable
-        Durability Policy: Volatile
       Shape: Flat Arrow
       Color: 80; 160; 255
       Alpha: 0.6
       Arrow Length: 0.35
-  Tools:
-    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Bays
+      Enabled: true
+      Topic:
+        Value: /parking/bays
   Views:
     Current:
       Class: rviz_default_plugins/TopDownOrtho
       Name: Top
-      Target Frame: map
-      Angle: 0
+      Target Frame: odom
       Scale: 12
       X: 29
       Y: 6.6

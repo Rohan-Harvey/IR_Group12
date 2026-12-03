@@ -1,0 +1,105 @@
+{
+  "status": "parked",
+  "reason": "",
+  "bay": 6,
+  "position_error_m": 0.19585917859684548,
+  "heading_error_deg": 1.1625356543781111,
+  "rear_gap_m": 0.2809860812861048,
+  "yields_to_people": 0,
+  "max_extra_margin_m": 0.3,
+  "bays": [
+    {
+      "id": 1,
+      "decision": "reject_entry_sweep",
+      "mouth": [
+        2.3804121954496393,
+        -4.849897659737377,
+        -0.20416660854399504
+      ],
+      "width_m": 1.5,
+      "depth_m": 3.8,
+      "final_pose_only": "accept",
+      "extra_margin_m": 0.114,
+      "final_occupied_cells": 0,
+      "final_free_fraction": 0.994,
+      "entry_candidates": 23,
+      "sweep_reasons": [
+        "approach_sweep_collides",
+        "reverse_sweep_collides"
+      ]
+    },
+    {
+      "id": 2,
+      "decision": "reject_final_pose",
+      "mouth": [
+        7.0621397652240665,
+        -5.840628334800245,
+        -0.20348041743637824
+      ],
+      "width_m": 2.05,
+      "depth_m": 3.75,
+      "final_pose_only": "reject",
+      "extra_margin_m": 0.1,
+      "final_occupied_cells": 132,
+      "final_free_fraction": 0.959
+    },
+    {
+      "id": 3,
+      "decision": "reject_final_pose",
+      "mouth": [
+        14.705401885159734,
+        -7.417514962381627,
+        -0.2032230749544568
+      ],
+      "width_m": 2.85,
+      "depth_m": 3.8,
+      "final_pose_only": "reject",
+      "extra_margin_m": 0.087,
+      "final_occupied_cells": 36,
+      "final_free_fraction": 0.989
+    },
+    {
+      "id": 4,
+      "decision": "reject_obstructed",
+      "mouth": [
+        22.938640566894602,
+        -9.103420872672569,
+        -0.20273773225020042
+      ],
+      "width_m": 3.25,
+      "depth_m": 1.5,
+      "final_pose_only": "reject",
+      "free_depth_m": 1.5
+    },
+    {
+      "id": 5,
+      "decision": "reject_obstructed",
+      "mouth": [
+        28.337701519617205,
+        -10.24745842167739,
+        -0.1993539167493128
+      ],
+      "width_m": 3.4,
+      "depth_m": 2.75,
+      "final_pose_only": "reject",
+      "free_depth_m": 2.75
+    },
+    {
+      "id": 6,
+      "decision": "parked",
+      "mouth": [
+        33.683063046677916,
+        -11.31716683273176,
+        -0.20025719494567618
+      ],
+      "width_m": 3.35,
+      "depth_m": 3.8,
+      "final_pose_only": "accept",
+      "extra_margin_m": 0.101,
+      "final_occupied_cells": 0,
+      "final_free_fraction": 1.0,
+      "entry_candidates": 1,
+      "radius_m": 4.46
+    }
+  ]
+}

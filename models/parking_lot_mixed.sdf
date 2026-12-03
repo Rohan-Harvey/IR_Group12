@@ -1,0 +1,357 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9" xmlns:experimental="http://sdformat.org/schemas/experimental">
+  <world name="parking_lot">
+    <gravity>0 0 -9.81</gravity>
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics" />
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands" />
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster">
+      <state_hertz>30</state_hertz>
+    </plugin>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <scene>
+      <ambient>0.60 0.62 0.66 1</ambient>
+      <background>0.76 0.84 0.91 1</background>
+      <shadows>false</shadows>
+    </scene>
+    <light name="sun" type="directional">
+      <pose>0.0000000 0.0000000 30.0000000 0.0000000 0.0000000 0.0000000</pose>
+      <diffuse>0.85 0.83 0.77 1</diffuse>
+      <specular>0.25 0.25 0.25 1</specular>
+      <direction>-0.4 0.2 -0.9</direction>
+    </light>
+    <gui fullscreen="false">
+      <plugin filename="MinimalScene" name="3D View">
+        <gz-gui>
+          <title>3D View</title>
+          <property key="showTitleBar" type="bool">false</property>
+          <property key="state" type="string">docked</property>
+        </gz-gui>
+        <engine>ogre2</engine>
+        <scene>scene</scene>
+        <ambient_light>0.60 0.62 0.66</ambient_light>
+        <background_color>0.76 0.84 0.91</background_color>
+        <camera_pose>-3 -23 29 0 0.98 1.5708</camera_pose>
+        <camera_clip>
+          <near>0.1</near>
+          <far>500.0</far>
+        </camera_clip>
+      </plugin>
+      <plugin filename="GzSceneManager" name="Scene Manager">
+        <gz-gui>
+          <property key="showTitleBar" type="bool">false</property>
+          <property key="state" type="string">floating</property>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+        </gz-gui>
+      </plugin>
+      <plugin filename="InteractiveViewControl" name="Interactive view control">
+        <gz-gui>
+          <property key="showTitleBar" type="bool">false</property>
+          <property key="state" type="string">floating</property>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+        </gz-gui>
+      </plugin>
+      <plugin filename="CameraTracking" name="Camera Tracking">
+        <gz-gui>
+          <property key="showTitleBar" type="bool">false</property>
+          <property key="state" type="string">floating</property>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+        </gz-gui>
+      </plugin>
+      <plugin filename="WorldControl" name="WorldControl">
+        <gz-gui>
+          <property key="showTitleBar" type="bool">false</property>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">140</property>
+          <property key="height" type="double">72</property>
+          <property key="state" type="string">floating</property>
+          <anchors target="3D View">
+            <line own="left" target="left" />
+            <line own="bottom" target="bottom" />
+          </anchors>
+        </gz-gui>
+        <play_pause>true</play_pause>
+        <step>true</step>
+        <start_paused>false</start_paused>
+        <service>/world/parking_lot/control</service>
+        <stats_topic>/world/parking_lot/stats</stats_topic>
+      </plugin>
+      <plugin filename="WorldStats" name="WorldStats">
+        <gz-gui>
+          <property key="showTitleBar" type="bool">false</property>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">300</property>
+          <property key="height" type="double">110</property>
+          <property key="state" type="string">floating</property>
+          <anchors target="3D View">
+            <line own="right" target="right" />
+            <line own="bottom" target="bottom" />
+          </anchors>
+        </gz-gui>
+        <sim_time>true</sim_time>
+        <real_time>true</real_time>
+        <real_time_factor>true</real_time_factor>
+        <iterations>true</iterations>
+        <topic>/world/parking_lot/stats</topic>
+      </plugin>
+    </gui>
+    <model name="ground">
+      <static>true</static>
+      <pose>0 0 0 0 0 0</pose>
+      <link name="body">
+        <visual name="grass"><pose>-3 0 -0.26 0 0 0</pose><geometry><box><size>74.692 42.107 0.4</size></box></geometry><material><ambient>.42 .49 .34 1</ambient><diffuse>.42 .49 .34 1</diffuse></material></visual>
+        <visual name="asphalt"><pose>0 0 -0.05 0 0 0</pose><geometry><box><size>52.692 28.107 0.1</size></box></geometry><material><ambient>.32 .34 .35 1</ambient><diffuse>.32 .34 .35 1</diffuse></material></visual>
+        <collision name="asphalt_collision"><pose>0 0 -0.05 0 0 0</pose><geometry><box><size>52.692 28.107 0.1</size></box></geometry></collision>
+        <visual name="entrance"><pose>-30.546 -6.6467 -0.05 0 0 0</pose><geometry><box><size>8.4 5.6 0.1</size></box></geometry><material><ambient>.32 .34 .35 1</ambient><diffuse>.32 .34 .35 1</diffuse></material></visual>
+        <collision name="entrance_collision"><pose>-30.546 -6.6467 -0.05 0 0 0</pose><geometry><box><size>8.4 5.6 0.1</size></box></geometry></collision>
+      </link>
+    </model>
+    <model name="perimeter_walls">
+      <static>true</static>
+      <pose>0 0 0 0 0 0</pose>
+      <link name="body">
+        <visual name="north"><pose>0 14.0534 0.7 0 0 0</pose><geometry><box><size>52.912 0.22 1.4</size></box></geometry><material><ambient>.65 .66 .61 1</ambient><diffuse>.65 .66 .61 1</diffuse></material></visual>
+        <collision name="north_collision"><pose>0 14.0534 0.7 0 0 0</pose><geometry><box><size>52.912 0.22 1.4</size></box></geometry></collision>
+        <visual name="south"><pose>0 -14.0534 0.7 0 0 0</pose><geometry><box><size>52.912 0.22 1.4</size></box></geometry><material><ambient>.65 .66 .61 1</ambient><diffuse>.65 .66 .61 1</diffuse></material></visual>
+        <collision name="south_collision"><pose>0 -14.0534 0.7 0 0 0</pose><geometry><box><size>52.912 0.22 1.4</size></box></geometry></collision>
+        <visual name="east"><pose>26.346 0 0.7 0 0 0</pose><geometry><box><size>0.22 28.107 1.4</size></box></geometry><material><ambient>.65 .66 .61 1</ambient><diffuse>.65 .66 .61 1</diffuse></material></visual>
+        <collision name="east_collision"><pose>26.346 0 0.7 0 0 0</pose><geometry><box><size>0.22 28.107 1.4</size></box></geometry></collision>
+        <visual name="west_upper"><pose>-26.346 5.1034 0.7 0 0 0</pose><geometry><box><size>0.22 17.9001 1.4</size></box></geometry><material><ambient>.65 .66 .61 1</ambient><diffuse>.65 .66 .61 1</diffuse></material></visual>
+        <collision name="west_upper_collision"><pose>-26.346 5.1034 0.7 0 0 0</pose><geometry><box><size>0.22 17.9001 1.4</size></box></geometry></collision>
+        <visual name="west_lower"><pose>-26.346 -11.7501 0.7 0 0 0</pose><geometry><box><size>0.22 4.6067 1.4</size></box></geometry><material><ambient>.65 .66 .61 1</ambient><diffuse>.65 .66 .61 1</diffuse></material></visual>
+        <collision name="west_lower_collision"><pose>-26.346 -11.7501 0.7 0 0 0</pose><geometry><box><size>0.22 4.6067 1.4</size></box></geometry></collision>
+      </link>
+    </model>
+    <model name="curbs">
+      <static>true</static>
+      <pose>0 0 0 0 0 0</pose>
+      <link name="body">
+        <visual name="north"><pose>0 13.8534 0.09 0 0 0</pose><geometry><box><size>52.472 0.18 0.18</size></box></geometry><material><ambient>.73 .73 .68 1</ambient><diffuse>.73 .73 .68 1</diffuse></material></visual>
+        <collision name="north_collision"><pose>0 13.8534 0.09 0 0 0</pose><geometry><box><size>52.472 0.18 0.18</size></box></geometry></collision>
+        <visual name="south"><pose>0 -13.8534 0.09 0 0 0</pose><geometry><box><size>52.472 0.18 0.18</size></box></geometry><material><ambient>.73 .73 .68 1</ambient><diffuse>.73 .73 .68 1</diffuse></material></visual>
+        <collision name="south_collision"><pose>0 -13.8534 0.09 0 0 0</pose><geometry><box><size>52.472 0.18 0.18</size></box></geometry></collision>
+        <visual name="east"><pose>26.146 0 0.09 0 0 0</pose><geometry><box><size>0.18 27.887 0.18</size></box></geometry><material><ambient>.73 .73 .68 1</ambient><diffuse>.73 .73 .68 1</diffuse></material></visual>
+        <collision name="east_collision"><pose>26.146 0 0.09 0 0 0</pose><geometry><box><size>0.18 27.887 0.18</size></box></geometry></collision>
+        <visual name="west_upper"><pose>-26.146 5.1034 0.09 0 0 0</pose><geometry><box><size>0.18 17.9001 0.18</size></box></geometry><material><ambient>.73 .73 .68 1</ambient><diffuse>.73 .73 .68 1</diffuse></material></visual>
+        <collision name="west_upper_collision"><pose>-26.146 5.1034 0.09 0 0 0</pose><geometry><box><size>0.18 17.9001 0.18</size></box></geometry></collision>
+        <visual name="west_lower"><pose>-26.146 -11.7501 0.09 0 0 0</pose><geometry><box><size>0.18 4.6067 0.18</size></box></geometry><material><ambient>.73 .73 .68 1</ambient><diffuse>.73 .73 .68 1</diffuse></material></visual>
+        <collision name="west_lower_collision"><pose>-26.146 -11.7501 0.09 0 0 0</pose><geometry><box><size>0.18 4.6067 0.18</size></box></geometry></collision>
+        <visual name="entry_north"><pose>-30.546 -3.8467 0.09 0 0 0</pose><geometry><box><size>8.4 0.18 0.18</size></box></geometry><material><ambient>.73 .73 .68 1</ambient><diffuse>.73 .73 .68 1</diffuse></material></visual>
+        <collision name="entry_north_collision"><pose>-30.546 -3.8467 0.09 0 0 0</pose><geometry><box><size>8.4 0.18 0.18</size></box></geometry></collision>
+        <visual name="entry_south"><pose>-30.546 -9.4467 0.09 0 0 0</pose><geometry><box><size>8.4 0.18 0.18</size></box></geometry><material><ambient>.73 .73 .68 1</ambient><diffuse>.73 .73 .68 1</diffuse></material></visual>
+        <collision name="entry_south_collision"><pose>-30.546 -9.4467 0.09 0 0 0</pose><geometry><box><size>8.4 0.18 0.18</size></box></geometry></collision>
+      </link>
+    </model>
+    <include><uri>model://models/car</uri><name>car_inner_south_00</name><pose>-18 -1.6494 0 0 0 -1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.63 .68 .72 1</ambient><diffuse>.63 .68 .72 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_south_01</name><pose>-15.6 -1.6494 0 0 0 -1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.08 .25 .52 1</ambient><diffuse>.08 .25 .52 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_south_02</name><pose>-13.2 -1.6494 0 0 0 -1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.86 .88 .86 1</ambient><diffuse>.86 .88 .86 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_south_03</name><pose>-10.8 -1.6494 0 0 0 -1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.17 .38 .29 1</ambient><diffuse>.17 .38 .29 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_south_04</name><pose>-8.4 -1.6494 0 0 0 -1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.62 .12 .10 1</ambient><diffuse>.62 .12 .10 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_south_05</name><pose>-6 -1.6494 0 0 0 -1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.75 .53 .15 1</ambient><diffuse>.75 .53 .15 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_south_06</name><pose>-3.6 -1.6494 0 0 0 -1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.63 .68 .72 1</ambient><diffuse>.63 .68 .72 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_south_07</name><pose>-1.2 -1.6494 0 0 0 -1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.08 .25 .52 1</ambient><diffuse>.08 .25 .52 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_south_08</name><pose>1.2 -1.6494 0 0 0 -1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.86 .88 .86 1</ambient><diffuse>.86 .88 .86 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_south_09</name><pose>3.6 -1.6494 0 0 0 -1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.17 .38 .29 1</ambient><diffuse>.17 .38 .29 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_south_10</name><pose>6 -1.6494 0 0 0 -1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.62 .12 .10 1</ambient><diffuse>.62 .12 .10 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_south_11</name><pose>8.4 -1.6494 0 0 0 -1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.75 .53 .15 1</ambient><diffuse>.75 .53 .15 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_south_12</name><pose>10.8 -1.6494 0 0 0 -1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.63 .68 .72 1</ambient><diffuse>.63 .68 .72 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_south_13</name><pose>13.2 -1.6494 0 0 0 -1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.08 .25 .52 1</ambient><diffuse>.08 .25 .52 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_south_14</name><pose>15.6 -1.6494 0 0 0 -1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.86 .88 .86 1</ambient><diffuse>.86 .88 .86 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_south_15</name><pose>18 -1.6494 0 0 0 -1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.17 .38 .29 1</ambient><diffuse>.17 .38 .29 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_north_00</name><pose>-18 1.6494 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.17 .38 .29 1</ambient><diffuse>.17 .38 .29 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_north_01</name><pose>-15.6 1.6494 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.62 .12 .10 1</ambient><diffuse>.62 .12 .10 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_north_02</name><pose>-13.2 1.6494 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.75 .53 .15 1</ambient><diffuse>.75 .53 .15 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_north_03</name><pose>-10.8 1.6494 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.63 .68 .72 1</ambient><diffuse>.63 .68 .72 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_north_04</name><pose>-8.4 1.6494 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.08 .25 .52 1</ambient><diffuse>.08 .25 .52 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_north_05</name><pose>-6 1.6494 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.86 .88 .86 1</ambient><diffuse>.86 .88 .86 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_north_06</name><pose>-3.6 1.6494 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.17 .38 .29 1</ambient><diffuse>.17 .38 .29 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_north_07</name><pose>-1.2 1.6494 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.62 .12 .10 1</ambient><diffuse>.62 .12 .10 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_north_08</name><pose>1.2 1.6494 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.75 .53 .15 1</ambient><diffuse>.75 .53 .15 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_north_09</name><pose>3.6 1.6494 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.63 .68 .72 1</ambient><diffuse>.63 .68 .72 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_north_10</name><pose>6 1.6494 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.08 .25 .52 1</ambient><diffuse>.08 .25 .52 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_north_11</name><pose>8.4 1.6494 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.86 .88 .86 1</ambient><diffuse>.86 .88 .86 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_north_12</name><pose>10.8 1.6494 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.17 .38 .29 1</ambient><diffuse>.17 .38 .29 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_north_13</name><pose>13.2 1.6494 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.62 .12 .10 1</ambient><diffuse>.62 .12 .10 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_north_14</name><pose>15.6 1.6494 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.75 .53 .15 1</ambient><diffuse>.75 .53 .15 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_inner_north_15</name><pose>18 1.6494 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.63 .68 .72 1</ambient><diffuse>.63 .68 .72 1</diffuse></material></visual></experimental:params></include>
+    <model name="corner_S1">
+      <static>true</static>
+      <pose>-16.396 -9.1447 0 0 0 0</pose>
+      <link name="body">
+        <visual name="body"><pose>0 0 0.5 0 0 0</pose><geometry><box><size>2.12 2 1</size></box></geometry><material><ambient>0.8 0.5 0.1 1</ambient><diffuse>0.8 0.5 0.1 1</diffuse></material></visual>
+        <collision name="body_collision"><pose>0 0 0.5 0 0 0</pose><geometry><box><size>2.12 2 1</size></box></geometry></collision>
+      </link>
+    </model>
+    <model name="bollard_S4">
+      <static>true</static>
+      <pose>2.044 -9.9447 0 0 0 0</pose>
+      <link name="body">
+        <visual name="body"><pose>0 0 0.65 0 0 0</pose><geometry><box><size>0.5 0.4 1.3</size></box></geometry><material><ambient>.82 .59 .13 1</ambient><diffuse>.82 .59 .13 1</diffuse></material></visual>
+        <collision name="body_collision"><pose>0 0 0.65 0 0 0</pose><geometry><box><size>0.5 0.4 1.3</size></box></geometry></collision>
+      </link>
+    </model>
+    <model name="bin_S6">
+      <static>true</static>
+      <pose>12.884 -11.644 0 0 0 0</pose>
+      <link name="body">
+        <visual name="body"><pose>0 0 0.65 0 0 0</pose><geometry><box><size>0.65 0.65 1.3</size></box></geometry><material><ambient>.16 .29 .18 1</ambient><diffuse>.16 .29 .18 1</diffuse></material></visual>
+        <collision name="body_collision"><pose>0 0 0.65 0 0 0</pose><geometry><box><size>0.65 0.65 1.3</size></box></geometry></collision>
+      </link>
+    </model>
+    <include><uri>model://models/car</uri><name>car_south_00</name><pose>-24.786 -11.644 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.63 .68 .72 1</ambient><diffuse>.63 .68 .72 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_south_01</name><pose>-21.916 -11.644 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.08 .25 .52 1</ambient><diffuse>.08 .25 .52 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_south_02</name><pose>-16.396 -11.644 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.86 .88 .86 1</ambient><diffuse>.86 .88 .86 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_south_03</name><pose>-11.976 -11.644 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.17 .38 .29 1</ambient><diffuse>.17 .38 .29 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_south_04</name><pose>-9.106 -11.644 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.62 .12 .10 1</ambient><diffuse>.62 .12 .10 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_south_05</name><pose>-3.586 -11.644 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.75 .53 .15 1</ambient><diffuse>.75 .53 .15 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_south_06</name><pose>-0.716 -11.644 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.63 .68 .72 1</ambient><diffuse>.63 .68 .72 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_south_07</name><pose>4.804 -11.644 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.08 .25 .52 1</ambient><diffuse>.08 .25 .52 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_south_08</name><pose>10.324 -11.644 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.86 .88 .86 1</ambient><diffuse>.86 .88 .86 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_south_09</name><pose>15.844 -11.644 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.17 .38 .29 1</ambient><diffuse>.17 .38 .29 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_south_10</name><pose>18.714 -11.644 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.62 .12 .10 1</ambient><diffuse>.62 .12 .10 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_south_11</name><pose>21.584 -11.644 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.75 .53 .15 1</ambient><diffuse>.75 .53 .15 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_south_12</name><pose>24.454 -11.644 0 0 0 1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.63 .68 .72 1</ambient><diffuse>.63 .68 .72 1</diffuse></material></visual></experimental:params></include>
+    <model name="block_N4">
+      <static>true</static>
+      <pose>-6.546 11.944 0 0 0 0</pose>
+      <link name="body">
+        <visual name="body"><pose>0 0 0.225 0 0 0</pose><geometry><box><size>1.2 0.6 0.45</size></box></geometry><material><ambient>0.45 0.45 0.48 1</ambient><diffuse>0.45 0.45 0.48 1</diffuse></material></visual>
+        <collision name="body_collision"><pose>0 0 0.225 0 0 0</pose><geometry><box><size>1.2 0.6 0.45</size></box></geometry></collision>
+      </link>
+    </model>
+    <model name="aisle_block_N1">
+      <static>true</static>
+      <pose>15.754 9.5946 0 0 0 0</pose>
+      <link name="body">
+        <visual name="body"><pose>0 0 0.15 0 0 0</pose><geometry><box><size>1.2 0.3 0.3</size></box></geometry><material><ambient>.55 .55 .5 1</ambient><diffuse>.55 .55 .5 1</diffuse></material></visual>
+        <collision name="body_collision"><pose>0 0 0.15 0 0 0</pose><geometry><box><size>1.2 0.3 0.3</size></box></geometry></collision>
+      </link>
+    </model>
+    <include><uri>model://models/car</uri><name>car_north_00</name><pose>-24.786 11.644 0 0 0 -1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.08 .25 .52 1</ambient><diffuse>.08 .25 .52 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_north_01</name><pose>-21.916 11.644 0 0 0 -1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.86 .88 .86 1</ambient><diffuse>.86 .88 .86 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_north_02</name><pose>-17.696 11.644 0 0 0 -1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.17 .38 .29 1</ambient><diffuse>.17 .38 .29 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_north_03</name><pose>-12.176 11.644 0 0 0 -1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.62 .12 .10 1</ambient><diffuse>.62 .12 .10 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_north_04</name><pose>-9.306 11.644 0 0 0 -1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.75 .53 .15 1</ambient><diffuse>.75 .53 .15 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_north_05</name><pose>-3.786 11.644 0 0 0 -1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.63 .68 .72 1</ambient><diffuse>.63 .68 .72 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_north_06</name><pose>1.734 11.644 0 0 0 -1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.08 .25 .52 1</ambient><diffuse>.08 .25 .52 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_north_07</name><pose>4.604 11.644 0 0 0 -0.9599</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.86 .88 .86 1</ambient><diffuse>.86 .88 .86 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_north_08</name><pose>10.124 11.644 0 0 0 -2.1817</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.17 .38 .29 1</ambient><diffuse>.17 .38 .29 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_north_09</name><pose>12.994 11.644 0 0 0 -1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.62 .12 .10 1</ambient><diffuse>.62 .12 .10 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_north_10</name><pose>18.514 11.644 0 0 0 -1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.75 .53 .15 1</ambient><diffuse>.75 .53 .15 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_north_11</name><pose>21.384 11.644 0 0 0 -1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.63 .68 .72 1</ambient><diffuse>.63 .68 .72 1</diffuse></material></visual></experimental:params></include>
+    <include><uri>model://models/car</uri><name>car_north_12</name><pose>24.254 11.644 0 0 0 -1.5708</pose>
+      <experimental:params><visual element_id="body::paint" action="modify"><material><ambient>.08 .25 .52 1</ambient><diffuse>.08 .25 .52 1</diffuse></material></visual></experimental:params></include>
+    <model name="person_crossing_south">
+      <static>false</static>
+      <pose>-16 -9.6 0 0 0 1.5708</pose>
+      <link name="body">
+        <visual name="left_leg"><pose>0 0.1 0.425 0 0 0</pose><geometry><box><size>0.14 0.14 0.85</size></box></geometry><material><ambient>.15 .17 .25 1</ambient><diffuse>.15 .17 .25 1</diffuse></material></visual>
+        <visual name="right_leg"><pose>0 -0.1 0.425 0 0 0</pose><geometry><box><size>0.14 0.14 0.85</size></box></geometry><material><ambient>.15 .17 .25 1</ambient><diffuse>.15 .17 .25 1</diffuse></material></visual>
+        <visual name="torso"><pose>0 0 1.15 0 0 0</pose><geometry><box><size>0.26 0.44 0.6</size></box></geometry><material><ambient>.15 .45 .25 1</ambient><diffuse>.15 .45 .25 1</diffuse></material></visual>
+        <visual name="left_arm"><pose>0 0.28 1.12 0 0 0</pose><geometry><box><size>0.1 0.1 0.6</size></box></geometry><material><ambient>.15 .45 .25 1</ambient><diffuse>.15 .45 .25 1</diffuse></material></visual>
+        <visual name="right_arm"><pose>0 -0.28 1.12 0 0 0</pose><geometry><box><size>0.1 0.1 0.6</size></box></geometry><material><ambient>.15 .45 .25 1</ambient><diffuse>.15 .45 .25 1</diffuse></material></visual>
+        <visual name="head"><pose>0 0 1.6 0 0 0</pose><geometry><sphere><radius>0.12</radius></sphere></geometry><material><ambient>.85 .68 .55 1</ambient><diffuse>.85 .68 .55 1</diffuse></material></visual>
+        <inertial><mass>70</mass></inertial>
+      </link>
+      <joint name="walk" type="prismatic">
+        <parent>world</parent>
+        <child>body</child>
+        <axis>
+          <xyz>1 0 0</xyz>
+          <dynamics><spring_reference>3</spring_reference><spring_stiffness>7</spring_stiffness></dynamics>
+        </axis>
+      </joint>
+      <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher"><odom_topic>/evaluation/person_crossing_south</odom_topic><odom_frame>world</odom_frame><odom_publish_frequency>10</odom_publish_frequency></plugin>
+    </model>
+    <model name="person_crossing_north">
+      <static>false</static>
+      <pose>10.5 9.6 0 0 0 1.5708</pose>
+      <link name="body">
+        <visual name="left_leg"><pose>0 0.1 0.425 0 0 0</pose><geometry><box><size>0.14 0.14 0.85</size></box></geometry><material><ambient>.15 .17 .25 1</ambient><diffuse>.15 .17 .25 1</diffuse></material></visual>
+        <visual name="right_leg"><pose>0 -0.1 0.425 0 0 0</pose><geometry><box><size>0.14 0.14 0.85</size></box></geometry><material><ambient>.15 .17 .25 1</ambient><diffuse>.15 .17 .25 1</diffuse></material></visual>
+        <visual name="torso"><pose>0 0 1.15 0 0 0</pose><geometry><box><size>0.26 0.44 0.6</size></box></geometry><material><ambient>.15 .45 .25 1</ambient><diffuse>.15 .45 .25 1</diffuse></material></visual>
+        <visual name="left_arm"><pose>0 0.28 1.12 0 0 0</pose><geometry><box><size>0.1 0.1 0.6</size></box></geometry><material><ambient>.15 .45 .25 1</ambient><diffuse>.15 .45 .25 1</diffuse></material></visual>
+        <visual name="right_arm"><pose>0 -0.28 1.12 0 0 0</pose><geometry><box><size>0.1 0.1 0.6</size></box></geometry><material><ambient>.15 .45 .25 1</ambient><diffuse>.15 .45 .25 1</diffuse></material></visual>
+        <visual name="head"><pose>0 0 1.6 0 0 0</pose><geometry><sphere><radius>0.12</radius></sphere></geometry><material><ambient>.85 .68 .55 1</ambient><diffuse>.85 .68 .55 1</diffuse></material></visual>
+        <inertial><mass>70</mass></inertial>
+      </link>
+      <joint name="walk" type="prismatic">
+        <parent>world</parent>
+        <child>body</child>
+        <axis>
+          <xyz>1 0 0</xyz>
+          <dynamics><spring_reference>-3</spring_reference><spring_stiffness>7</spring_stiffness></dynamics>
+        </axis>
+      </joint>
+      <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher"><odom_topic>/evaluation/person_crossing_north</odom_topic><odom_frame>world</odom_frame><odom_publish_frequency>10</odom_publish_frequency></plugin>
+    </model>
+  </world>
+</sdf>

@@ -1,0 +1,100 @@
+{
+  "status": "parked",
+  "reason": "",
+  "bay": 6,
+  "position_error_m": 0.17491268863704218,
+  "heading_error_deg": 1.1803193349451724,
+  "rear_gap_m": 0.2815689842901269,
+  "yields_to_people": 0,
+  "max_extra_margin_m": 0.3,
+  "bays": [
+    {
+      "id": 1,
+      "decision": "reject_final_pose",
+      "mouth": [
+        1.8745050796778622,
+        -4.745590545921086,
+        -0.20255418012117943
+      ],
+      "width_m": 1.5,
+      "depth_m": 3.85,
+      "final_pose_only": "reject",
+      "extra_margin_m": 0.102,
+      "final_occupied_cells": 4,
+      "final_free_fraction": 0.977
+    },
+    {
+      "id": 2,
+      "decision": "reject_final_pose",
+      "mouth": [
+        7.204646190423748,
+        -5.880802643792158,
+        -0.20014396240906152
+      ],
+      "width_m": 2.05,
+      "depth_m": 3.8,
+      "final_pose_only": "reject",
+      "extra_margin_m": 0.08,
+      "final_occupied_cells": 116,
+      "final_free_fraction": 0.964
+    },
+    {
+      "id": 3,
+      "decision": "reject_final_pose",
+      "mouth": [
+        14.700435143738305,
+        -7.378586177809183,
+        -0.1994459641200912
+      ],
+      "width_m": 2.65,
+      "depth_m": 3.8,
+      "final_pose_only": "reject",
+      "extra_margin_m": 0.094,
+      "final_occupied_cells": 37,
+      "final_free_fraction": 0.989
+    },
+    {
+      "id": 4,
+      "decision": "reject_obstructed",
+      "mouth": [
+        22.966572565423697,
+        -9.083896506205463,
+        -0.1993616294436511
+      ],
+      "width_m": 3.35,
+      "depth_m": 1.5,
+      "final_pose_only": "reject",
+      "free_depth_m": 1.5
+    },
+    {
+      "id": 5,
+      "decision": "reject_obstructed",
+      "mouth": [
+        28.372643208179593,
+        -10.125042379134776,
+        -0.19627123265939916
+      ],
+      "width_m": 3.35,
+      "depth_m": 2.75,
+      "final_pose_only": "reject",
+      "free_depth_m": 2.75
+    },
+    {
+      "id": 6,
+      "decision": "parked",
+      "mouth": [
+        33.75711888489743,
+        -11.195434099489798,
+        -0.19753684424052098
+      ],
+      "width_m": 3.35,
+      "depth_m": 3.8,
+      "final_pose_only": "accept",
+      "extra_margin_m": 0.105,
+      "final_occupied_cells": 0,
+      "final_free_fraction": 1.0,
+      "entry_candidates": 1,
+      "radius_m": 4.46
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="car">
+    <static>true</static>
+    <link name="body">
+      <collision name="collision">
+        <pose>0 0 0.4886 0 0 0</pose>
+        <geometry><box><size>2.9987 2.12 0.8772</size></box></geometry>
+      </collision>
+      <visual name="paint">
+        <pose>0 0 0.4886 0 0 0</pose>
+        <geometry><box><size>2.9987 2.12 0.8772</size></box></geometry>
+        <material><ambient>.63 .68 .72 1</ambient><diffuse>.63 .68 .72 1</diffuse></material>
+      </visual>
+      <visual name="cabin">
+        <pose>-0.175 0 1.2036 0 0 0</pose>
+        <geometry><box><size>1.52 1.51 0.633</size></box></geometry>
+        <material><ambient>.1 .14 .17 1</ambient><diffuse>.1 .14 .17 1</diffuse></material>
+      </visual>
+      <visual name="front_wheels">
+        <pose>0.905 0 0.32 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.32</radius><length>1.93</length></cylinder></geometry>
+        <material><ambient>.04 .04 .05 1</ambient><diffuse>.04 .04 .05 1</diffuse></material>
+      </visual>
+      <visual name="rear_wheels">
+        <pose>-0.892 0 0.32 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.32</radius><length>1.93</length></cylinder></geometry>
+        <material><ambient>.04 .04 .05 1</ambient><diffuse>.04 .04 .05 1</diffuse></material>
+      </visual>
+    </link>
+  </model>
+</sdf>

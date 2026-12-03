@@ -1,0 +1,72 @@
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-12-03-19-49-33-124723-vm-22680
+[INFO] [launch]: Default logging verbosity is set to INFO
+[WARN] [1796327373.169133097] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[WARN] [1796327373.169149159] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.
+[INFO] [gz-1]: process started with pid [22696]
+[INFO] [create-2]: process started with pid [22698]
+[INFO] [parameter_bridge-3]: process started with pid [22701]
+[INFO] [robot_state_publisher-4]: process started with pid [22703]
+[INFO] [async_slam_toolbox_node-5]: process started with pid [22705]
+[INFO] [python-6]: process started with pid [22708]
+[INFO] [python-7]: process started with pid [22710]
+[robot_state_publisher-4] [WARN] [1796327373.334300598] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[robot_state_publisher-4] [WARN] [1796327373.337752165] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.
+[robot_state_publisher-4] [INFO] [1796327373.392825742] [robot_state_publisher]: Robot initialized
+[async_slam_toolbox_node-5] [WARN] [1796327373.411915848] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[async_slam_toolbox_node-5] [WARN] [1796327373.413744862] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.
+[create-2] [WARN] [1796327373.417743559] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[create-2] [WARN] [1796327373.417757626] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.
+[parameter_bridge-3] [WARN] [1796327373.465049990] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[parameter_bridge-3] [WARN] [1796327373.468756918] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.
+[async_slam_toolbox_node-5] [INFO] [1796327373.474994637] [slam_toolbox]: Node using stack size 40000000
+[async_slam_toolbox_node-5] [INFO] [1796327373.565080451] [slam_toolbox]: Configuring
+[async_slam_toolbox_node-5] [INFO] [1796327373.622014157] [slam_toolbox]: Using solver plugin solver_plugins::CeresSolver
+[async_slam_toolbox_node-5] [INFO] [1796327373.622219736] [slam_toolbox]: CeresSolver: Using SCHUR_JACOBI preconditioner.
+[INFO] [launch.user]: [LifecycleLaunch] Slamtoolbox node is activating.
+[async_slam_toolbox_node-5] [INFO] [1796327373.671388988] [slam_toolbox]: Activating
+[python-7] [WARN] [1796327373.730549742] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[python-7] [WARN] [1796327373.730852134] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.
+[python-7] [INFO] [1796327373.812240420] [parking_mission]: waiting 
+[python-6] [WARN] [1796327374.042726739] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[python-6] [WARN] [1796327374.042752770] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.
+[parameter_bridge-3] [INFO] [1796327374.490985440] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/clock (gz.msgs.Clock) -> /clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1796327374.495047396] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/cmd_vel (geometry_msgs/msg/Twist) -> /robot/cmd_vel (gz.msgs.Twist)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1796327374.500232127] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/robot/odom (gz.msgs.Odometry) -> /odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1796327374.504482861] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/robot/tf (gz.msgs.Pose_V) -> /tf (tf2_msgs/msg/TFMessage)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1796327374.509027313] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/robot/joint_states (gz.msgs.Model) -> /joint_states (sensor_msgs/msg/JointState)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1796327374.513692650] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/robot/scan (gz.msgs.LaserScan) -> /scan (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1796327374.516303401] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/robot/scan_low_front (gz.msgs.LaserScan) -> /scan_low_front (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[parameter_bridge-3] [INFO] [1796327374.518519871] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/robot/scan_low_rear (gz.msgs.LaserScan) -> /scan_low_rear (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[create-2] [INFO] [1796327375.414436646] [ros_gz_sim]: Entity creation successful.
+[INFO] [create-2]: process has finished cleanly [pid 22698]
+[gz-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="parking_robot"]/link[@name="base_link"]/sensor[@name="low_front"]/gz_frame_id:/home/claude/s2/IR_Group12-main/models/limo/model.sdf:L41]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gz-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="parking_robot"]/link[@name="base_link"]/sensor[@name="low_rear"]/gz_frame_id:/home/claude/s2/IR_Group12-main/models/limo/model.sdf:L64]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[gz-1] [1;33mWarning [Utils.cc:132][0m [/sdf/model[@name="parking_robot"]/link[@name="lidar_link"]/sensor[@name="lidar"]/gz_frame_id:/home/claude/s2/IR_Group12-main/models/limo/model.sdf:L390]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+[parameter_bridge-3] [INFO] [1796327376.515727882] [ros_gz_bridge]: Passing message from ROS geometry_msgs/msg/Twist to Gazebo gz.msgs.Twist (showing msg only once per type)
+[async_slam_toolbox_node-5] Registering sensor: [Custom Described Lidar]
+[python-7] [INFO] [1796327376.863512109] [parking_mission]: exploring 
+[python-6] [INFO] [1796327377.651783072] [parking_particle_filter]: Particle filter initialised from the first SLAM map.
+[python-7] [INFO] [1796327414.196302676] [parking_mission]: bay 1: reject_final_pose {'final_pose_only': 'reject', 'extra_margin_m': 0.087, 'final_occupied_cells': 16, 'final_free_fraction': 0.995}
+[python-7] [INFO] [1796327414.198713739] [parking_mission]: bay 2: reject_final_pose {'final_pose_only': 'reject', 'extra_margin_m': 0.087, 'final_occupied_cells': 199, 'final_free_fraction': 0.725}
+[python-7] [INFO] [1796327418.127056190] [parking_mission]: bay 2: reject_obstructed {'final_pose_only': 'reject', 'free_depth_m': 1.1}
+[python-7] [INFO] [1796327424.519131750] [parking_mission]: bay 3: reject_entry_sweep {'final_pose_only': 'accept', 'extra_margin_m': 0.067, 'final_occupied_cells': 0, 'final_free_fraction': 0.935, 'entry_candidates': 17, 'sweep_reasons': ['approach_sweep_collides', 'reverse_sweep_collides']}
+[python-7] [INFO] [1796327432.566403790] [parking_mission]: bay 3: reject_final_pose {'final_pose_only': 'reject', 'extra_margin_m': 0.099, 'final_occupied_cells': 103, 'final_free_fraction': 0.936}
+[python-7] [INFO] [1796327444.848230663] [parking_mission]: bay 4: reject_entry_sweep {'final_pose_only': 'accept', 'extra_margin_m': 0.085, 'final_occupied_cells': 0, 'final_free_fraction': 1.0, 'entry_candidates': 21, 'sweep_reasons': ['reverse_sweep_collides']}
+[python-7] [INFO] [1796327447.084687832] [parking_mission]: bay 5: reject_final_pose {'final_pose_only': 'reject', 'extra_margin_m': 0.068, 'final_occupied_cells': 17, 'final_free_fraction': 0.546}
+[async_slam_toolbox_node-5] [INFO] [1796327453.065279468] [slam_toolbox]: Message Filter dropping message: frame 'lidar_link' at time 38.600 for reason 'discarding message because the queue is full'
+[python-7] [INFO] [1796327456.951857972] [parking_mission]: bay 6: accept {'final_pose_only': 'accept', 'extra_margin_m': 0.062, 'final_occupied_cells': 0, 'final_free_fraction': 0.987, 'entry_candidates': 1, 'radius_m': 4.46}
+[python-7] [INFO] [1796327460.943258775] [parking_mission]: stopping {'bay': 6}
+[python-7] [INFO] [1796327462.944236600] [parking_mission]: parking {'bay': 6, 'radius': 4.46}
+[async_slam_toolbox_node-5] [INFO] [1796327507.194477317] [slam_toolbox]: Message Filter dropping message: frame 'lidar_link' at time 66.300 for reason 'discarding message because the queue is full'
+[python-7] [INFO] [1796327525.082194556] [parking_mission]: verifying 
+[python-7] [INFO] [1796327528.421459484] [parking_mission]: parked {'reason': '', 'bay': 6, 'position_error_m': 0.1792831067092902, 'heading_error_deg': 1.037579833921546, 'rear_gap_m': 0.2892062656210125}
+[robot_state_publisher-4] [INFO] [1796327533.066166117] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[async_slam_toolbox_node-5] [INFO] [1796327533.069287202] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[parameter_bridge-3] [INFO] [1796327533.072012222] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[async_slam_toolbox_node-5] Unregistering sensor: Custom Described Lidar
+[INFO] [robot_state_publisher-4]: process has finished cleanly [pid 22703]
+[INFO] [parameter_bridge-3]: process has finished cleanly [pid 22701]
+[INFO] [async_slam_toolbox_node-5]: process has finished cleanly [pid 22705]
+[INFO] [python-6]: process has finished cleanly [pid 22708]
+[INFO] [python-7]: process has finished cleanly [pid 22710]
+[INFO] [gz-1]: process has finished cleanly [pid 22696]

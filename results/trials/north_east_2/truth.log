@@ -1,0 +1,7 @@
+[WARN] [1796327669.769460455] [rcl]: ROS_LOCALHOST_ONLY is deprecated but still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[WARN] [1796327669.769496468] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.
+[INFO] [1796327669.808208115] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/evaluation/ground_truth (gz.msgs.Odometry) -> /evaluation/ground_truth (nav_msgs/msg/Odometry)] (Lazy 0)
+[INFO] [1796327669.825032724] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/evaluation/person_in_bay (gz.msgs.Odometry) -> /evaluation/person_in_bay (nav_msgs/msg/Odometry)] (Lazy 0)
+[INFO] [1796327784.420315425] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+ut still honored if it is enabled. Use ROS_AUTOMATIC_DISCOVERY_RANGE and ROS_STATIC_PEERS instead.
+[WARN] [1796327669.932105574] [rcl]: 'localhost_only' is enabled, 'automatic_discovery_range' and 'static_peers' will be ignored.

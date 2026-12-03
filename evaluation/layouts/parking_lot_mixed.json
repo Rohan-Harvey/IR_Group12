@@ -1,0 +1,164 @@
+{
+ "south": [
+  {
+   "name": "S1",
+   "width": 3.4,
+   "corner": 2.0,
+   "valid": false,
+   "checks": "entry",
+   "description": "Pillar beside the bay protruding 2 m into the aisle",
+   "reason": "The parked position is clear, but the reverse arc swings through the pillar",
+   "cars_before": 2
+  },
+  {
+   "name": "S2",
+   "width": 2.3,
+   "valid": false,
+   "checks": "final_pose",
+   "description": "Gap 2.3 m",
+   "reason": "Fits, but not with the 0.15 m side margins",
+   "cars_before": 1
+  },
+  {
+   "name": "S3",
+   "width": 3.4,
+   "valid": true,
+   "checks": null,
+   "description": "Clear 3.4 m bay",
+   "reason": "Wide and deep enough, nothing in the way",
+   "cars_before": 2
+  },
+  {
+   "name": "S4",
+   "width": 3.4,
+   "bollard": true,
+   "valid": false,
+   "checks": "entry",
+   "description": "Bollard at the bay mouth",
+   "reason": "The parked position is clear, but the bollard blocks the reverse entry",
+   "cars_before": 2
+  },
+  {
+   "name": "S5",
+   "width": 3.4,
+   "valid": true,
+   "checks": null,
+   "description": "Clear 3.4 m bay",
+   "reason": "Wide and deep enough, nothing in the way",
+   "cars_before": 1
+  },
+  {
+   "name": "S6",
+   "width": 3.4,
+   "bin": true,
+   "valid": false,
+   "checks": "final_pose",
+   "description": "Bin in the middle of the bay",
+   "reason": "The bin occupies the parked position",
+   "cars_before": 1
+  }
+ ],
+ "north": [
+  {
+   "name": "N6",
+   "width": 2.1,
+   "valid": false,
+   "checks": "final_pose",
+   "description": "Gap 2.1 m, narrower than the car",
+   "reason": "The 2.12 m car does not fit",
+   "cars_before": 2
+  },
+  {
+   "name": "N5",
+   "width": 3.4,
+   "valid": true,
+   "checks": null,
+   "description": "Clear 3.4 m bay",
+   "reason": "Wide and deep enough, nothing in the way",
+   "cars_before": 1
+  },
+  {
+   "name": "N4",
+   "width": 3.4,
+   "block": true,
+   "valid": false,
+   "checks": "final_pose",
+   "description": "Low block (0.45 m) inside the bay",
+   "reason": "The block occupies the parked position and only the low LiDARs can see it",
+   "cars_before": 2
+  },
+  {
+   "name": "N3",
+   "width": 3.4,
+   "valid": true,
+   "checks": null,
+   "description": "Clear 3.4 m bay",
+   "reason": "Wide and deep enough, nothing in the way",
+   "cars_before": 1
+  },
+  {
+   "name": "N2",
+   "width": 3.4,
+   "angles": [
+    35,
+    35
+   ],
+   "valid": false,
+   "checks": "final_pose",
+   "description": "Both neighbours angled 35 degrees into the gap",
+   "reason": "The angled neighbours overlap the parked position",
+   "cars_before": 2
+  },
+  {
+   "name": "N1",
+   "width": 3.4,
+   "aisle_block": true,
+   "valid": false,
+   "checks": "entry",
+   "description": "Low concrete block (0.3 m) in the aisle just in front of the bay",
+   "reason": "The parked position is clear, but the block is in the reverse path and only the low LiDARs can see it",
+   "cars_before": 2
+  }
+ ],
+ "people": [
+  {
+   "name": "person_crossing_south",
+   "x": -16.0,
+   "y": -9.6,
+   "axis": "y",
+   "reference": 3.0,
+   "stiffness": 7
+  },
+  {
+   "name": "person_crossing_north",
+   "x": 10.5,
+   "y": 9.6,
+   "axis": "y",
+   "reference": -3.0,
+   "stiffness": 7
+  }
+ ],
+ "starts": [
+  {
+   "name": "entrance",
+   "x": -30.346,
+   "y": -6.647,
+   "yaw": 0.0,
+   "description": "Outside the car park, entering the south aisle"
+  },
+  {
+   "name": "east_end",
+   "x": 22.6,
+   "y": -3.0,
+   "yaw": 1.5708,
+   "description": "East end, facing north between the aisles"
+  },
+  {
+   "name": "north_east",
+   "x": 18.0,
+   "y": 6.647,
+   "yaw": 3.1416,
+   "description": "East end of the north aisle"
+  }
+ ]
+}

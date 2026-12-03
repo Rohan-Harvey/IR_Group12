@@ -20,16 +20,19 @@ def setup(context):
     arg = lambda name: LaunchConfiguration(name).perform(context)
     log_dir = arg("log_dir") or str(PROJECT/"results"/datetime.now().strftime("%Y%m%d_%H%M%S"))
     gz = ["gz", "sim", "-r", "-v", "1"] + (["-s", "--headless-rendering"] if arg("gui") == "false" else [])
-    sim = ExecuteProcess(cmd=gz + [str(PROJECT/"models/parking_lot.sdf")], output="screen",
+    sim = ExecuteProcess(cmd=gz + [str(PROJECT/"models"/f"{arg('world')}.sdf")], output="screen",
                          additional_env={"GZ_SIM_RESOURCE_PATH": str(PROJECT) + os.pathsep
                                          + os.environ.get("GZ_SIM_RESOURCE_PATH", "")})
-    urdf = (PROJECT/"models/parking_robot.urdf").read_text().replace(
+    urdf = (PROJECT/"models/limo/robot.urdf").read_text().replace(
         "package://parking_lot_sim/", PROJECT.as_uri() + "/")
     python = lambda script, params: Node(executable=sys.executable, output="screen",
                                          arguments=[str(PROJECT/"parking_system"/script)],
                                          parameters=[{"use_sim_time": True, **params}])
     actions = [
         sim,
+        Node(package="ros_gz_sim", executable="create", output="screen",
+             arguments=["-world", "parking_lot", "-name", "parking_robot", "-file", str(PROJECT/"models/limo/model.sdf"),
+                        "-x", arg("x"), "-y", arg("y"), "-z", "0.03", "-Y", arg("yaw")]),
         Node(package="ros_gz_bridge", executable="parameter_bridge", output="screen",
              parameters=[{"config_file": str(PROJECT/"config/bridge.yaml"), "use_sim_time": True}]),
         Node(package="robot_state_publisher", executable="robot_state_publisher", output="screen",
@@ -40,7 +43,8 @@ def setup(context):
             launch_arguments={"use_sim_time": "true", "autostart": "true",
                               "slam_params_file": str(PROJECT/"config/slam.yaml")}.items()),
         python("particle_filter_node.py", {}),
-        python("mission.py", {"log_dir": log_dir}),
+        python("mission.py", {"log_dir": log_dir, "policy": arg("policy"),
+                              **({"max_extra_margin_m": float(arg("max_extra_margin"))} if arg("max_extra_margin") else {})}),
         RegisterEventHandler(OnProcessExit(target_action=sim, on_exit=[EmitEvent(event=Shutdown())])),
     ]
     if arg("rviz") == "true":
@@ -54,4 +58,10 @@ def generate_launch_description():
     return LaunchDescription([DeclareLaunchArgument("gui", default_value="true"),
                               DeclareLaunchArgument("rviz", default_value="true"),
                               DeclareLaunchArgument("log_dir", default_value=""),
+                              DeclareLaunchArgument("x", default_value="-30.346"),
+                              DeclareLaunchArgument("y", default_value="-6.647"),
+                              DeclareLaunchArgument("yaw", default_value="0.0"),
+                              DeclareLaunchArgument("max_extra_margin", default_value=""),
+                              DeclareLaunchArgument("policy", default_value="swept_path"),
+                              DeclareLaunchArgument("world", default_value="parking_lot"),
                               OpaqueFunction(function=setup)])

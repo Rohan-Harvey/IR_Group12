@@ -20,7 +20,7 @@ PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT))
 from parking_system.geometry import compose
 from parking_system.particle_filter import LikelihoodMap, ParticleFilter, odometry_delta
-from parking_system.ros_io import stamp_seconds, transform_pose, yaw_of
+from parking_system.ros_io import pose_tuple, stamp_seconds, transform_pose
 
 
 class ParticleLocalisation(Node):
@@ -50,8 +50,7 @@ class ParticleLocalisation(Node):
     def likelihood_map(self, message):
         info = message.info
         data = np.asarray(message.data, dtype=np.int16).reshape(info.height, info.width)
-        origin = [info.origin.position.x, info.origin.position.y, yaw_of(info.origin.orientation)]
-        return LikelihoodMap(data, info.resolution, origin, self.cfg)
+        return LikelihoodMap(data, info.resolution, pose_tuple(info.origin), self.cfg)
 
     def tick(self):
         scan, message = self.scan, self.map_message

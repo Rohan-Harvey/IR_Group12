@@ -32,6 +32,12 @@ def to_world(frame, points):
                             frame[1] + s*points[:, 0] + c*points[:, 1]))
 
 
+def outline(x0, x1, y0, y1, step):
+    xs, ys = np.arange(x0, x1 + 1e-9, step), np.arange(y0, y1 + 1e-9, step)
+    return np.vstack([np.column_stack((xs, np.full_like(xs, y0))), np.column_stack((xs, np.full_like(xs, y1))),
+                      np.column_stack((np.full_like(ys, x0), ys)), np.column_stack((np.full_like(ys, x1), ys))])
+
+
 @dataclass(frozen=True)
 class Vehicle:
     rear: float

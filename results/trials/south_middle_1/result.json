@@ -1,0 +1,55 @@
+{
+  "status": "parked",
+  "reason": "",
+  "bay": 3,
+  "position_error_m": 0.17587762719836103,
+  "heading_error_deg": 1.2680451336266054,
+  "rear_gap_m": 0.28125228250200085,
+  "yields_to_people": 0,
+  "max_extra_margin_m": 0.3,
+  "bays": [
+    {
+      "id": 1,
+      "decision": "reject_obstructed",
+      "mouth": [
+        6.794902451011845,
+        -3.4078209057771383,
+        -0.0023337893953736533
+      ],
+      "width_m": 3.3,
+      "depth_m": 1.5,
+      "final_pose_only": "reject",
+      "free_depth_m": 1.5
+    },
+    {
+      "id": 2,
+      "decision": "reject_obstructed",
+      "mouth": [
+        12.197552024697991,
+        -3.4182217126222776,
+        0.003970468882786626
+      ],
+      "width_m": 3.4,
+      "depth_m": 2.75,
+      "final_pose_only": "reject",
+      "free_depth_m": 2.75
+    },
+    {
+      "id": 3,
+      "decision": "parked",
+      "mouth": [
+        17.82188777316228,
+        -3.4114237131714433,
+        0.0015850000472568126
+      ],
+      "width_m": 3.4,
+      "depth_m": 3.85,
+      "final_pose_only": "accept",
+      "extra_margin_m": 0.079,
+      "final_occupied_cells": 0,
+      "final_free_fraction": 1.0,
+      "entry_candidates": 1,
+      "radius_m": 4.46
+    }
+  ]
+}
