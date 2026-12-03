@@ -1,0 +1,221 @@
+[
+  {
+    "mode": "explore",
+    "run_id": "20261203T222151_244015Z",
+    "last_sim_s": 258.2,
+    "result": {
+      "status": "interrupted",
+      "reason": "launch_stopped_before_completion",
+      "sim_s": 258.313,
+      "first_lap_completed": false,
+      "inspections": {},
+      "inspection_schema": "numbered",
+      "course_rejoins": 0,
+      "course_mode": "explore"
+    },
+    "event_count": 380,
+    "motion_rejections": [
+      {
+        "sim_s": 197.813,
+        "event": "survey_target_rejected",
+        "goal": [
+          42.274017248002686,
+          17.519760769307982,
+          -3.137766355474472
+        ],
+        "reason": "moving_obstacle_in_sweep",
+        "sweep_pose": null
+      },
+      {
+        "sim_s": 203.73,
+        "event": "survey_target_rejected",
+        "goal": [
+          47.091679089840035,
+          18.892850440341967,
+          1.5771436508660206
+        ],
+        "reason": "moving_obstacle_in_sweep",
+        "sweep_pose": null
+      },
+      {
+        "sim_s": 204.199,
+        "event": "survey_target_rejected",
+        "goal": [
+          44.69795934860372,
+          18.220408875289674,
+          -3.1345432811343517
+        ],
+        "reason": "moving_obstacle_in_sweep",
+        "sweep_pose": null
+      },
+      {
+        "sim_s": 208.719,
+        "event": "survey_target_rejected",
+        "goal": [
+          48.404234307602486,
+          18.197460157927868,
+          2.1142680016606503
+        ],
+        "reason": "moving_obstacle_in_sweep",
+        "sweep_pose": null
+      },
+      {
+        "sim_s": 245.217,
+        "event": "survey_target_rejected",
+        "goal": [
+          47.17217966129788,
+          18.373644180728487,
+          -3.136199139787184
+        ],
+        "reason": "moving_obstacle_in_sweep",
+        "sweep_pose": null
+      }
+    ],
+    "bay_confirmations": [],
+    "mouth_rejections": [],
+    "path_diagnostics": [],
+    "motion_event_samples": [
+      {
+        "sim_s": "197.783",
+        "phase": "planning_survey",
+        "guard": "commanded_stop",
+        "world_rear_x": "18.7463522361207",
+        "world_rear_y": "7.788248766503832",
+        "world_heading": "1.950614110964476",
+        "odom_v": "-6.685984655533911e-05",
+        "request_v": "0.0",
+        "final_v": "0.0"
+      },
+      {
+        "sim_s": "203.8",
+        "phase": "choosing",
+        "guard": "commanded_stop",
+        "world_rear_x": "18.76450409946646",
+        "world_rear_y": "7.743041069402768",
+        "world_heading": "1.9558935677577682",
+        "odom_v": "2.9401499870452022e-08",
+        "request_v": "0.0",
+        "final_v": "0.0"
+      },
+      {
+        "sim_s": "204.174",
+        "phase": "choosing",
+        "guard": "commanded_stop",
+        "world_rear_x": "18.76450409946646",
+        "world_rear_y": "7.743041069402768",
+        "world_heading": "1.9558935677577682",
+        "odom_v": "2.9401499870452022e-08",
+        "request_v": "0.0",
+        "final_v": "0.0"
+      },
+      {
+        "sim_s": "208.642",
+        "phase": "choosing",
+        "guard": "commanded_stop",
+        "world_rear_x": "18.779669871588705",
+        "world_rear_y": "7.705721419966459",
+        "world_heading": "1.9582889551081064",
+        "odom_v": "2.9401499870452022e-08",
+        "request_v": "0.0",
+        "final_v": "0.0"
+      },
+      {
+        "sim_s": "245.137",
+        "phase": "choosing",
+        "guard": "commanded_stop",
+        "world_rear_x": "18.47265189410629",
+        "world_rear_y": "8.695745861426305",
+        "world_heading": "1.8071777737910943",
+        "odom_v": "-2.115146963336555e-08",
+        "request_v": "0.0",
+        "final_v": "0.0"
+      }
+    ]
+  },
+  {
+    "mode": "single_pass",
+    "run_id": "20261203T222832_901322Z",
+    "last_sim_s": 124.0,
+    "result": {
+      "status": "interrupted",
+      "reason": "launch_stopped_before_completion",
+      "sim_s": 124.07100000000001,
+      "first_lap_completed": false,
+      "inspections": {
+        "1": "entry_sweep_blocked_or_unobserved",
+        "2": "mouth_too_narrow",
+        "3": "no_feasible_reverse_connection"
+      },
+      "inspection_schema": "numbered",
+      "course_rejoins": 0,
+      "course_mode": "single_pass",
+      "parking_station": null
+    },
+    "event_count": 85,
+    "inspections": [
+      {
+        "sim_s": 45.554,
+        "event": "inspection",
+        "station": 1,
+        "decision": "entry_sweep_blocked_or_unobserved",
+        "final_poses_fitting": 1,
+        "straight_sweeps_clear": 0
+      },
+      {
+        "sim_s": 64.865,
+        "event": "inspection",
+        "station": 2,
+        "decision": "mouth_too_narrow",
+        "final_poses_fitting": 28,
+        "straight_sweeps_clear": 0
+      },
+      {
+        "sim_s": 114.3,
+        "event": "inspection",
+        "station": 3,
+        "decision": "no_feasible_reverse_connection",
+        "final_poses_fitting": 50,
+        "straight_sweeps_clear": 45
+      }
+    ],
+    "scenario3_decisions": [
+      {
+        "sim_s": 114.3,
+        "event": "inspection",
+        "station": 3,
+        "decision": "no_feasible_reverse_connection",
+        "final_poses_fitting": 50,
+        "straight_sweeps_clear": 45
+      }
+    ],
+    "scenario3_diagnostics": [
+      {
+        "sim_s": 114.3,
+        "event": "inspection_motion_diagnostic",
+        "station": 3,
+        "observation_started_s": 111.72200000000001,
+        "tracking_updates": 2,
+        "qualifying_span_s": 0.09999999999999432,
+        "history_updates": 24,
+        "anchor_odom": [
+          44.70343961931115,
+          17.113050663050227,
+          -3.1159977358997364
+        ]
+      }
+    ],
+    "scenario3_observation_s": 2.578000000000003,
+    "scenario3_started_s": 111.722,
+    "scenario3_stopped_sample": {
+      "sim_s": "111.8",
+      "phase": "inspecting",
+      "guard": "commanded_stop",
+      "world_rear_x": "14.037160686114623",
+      "world_rear_y": "8.645164148853782",
+      "world_heading": "-3.0020660159158994",
+      "odom_v": "0.0",
+      "request_v": "0.0",
+      "final_v": "0.0"
+    }
+  }
+]

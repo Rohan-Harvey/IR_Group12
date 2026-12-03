@@ -1,0 +1,5 @@
+{"sim_s": 197.813, "event": "survey_target_rejected", "goal": [42.274017248002686, 17.519760769307982, -3.137766355474472], "reason": "moving_obstacle_in_sweep", "sweep_pose": null}
+{"sim_s": 203.73, "event": "survey_target_rejected", "goal": [47.091679089840035, 18.892850440341967, 1.5771436508660206], "reason": "moving_obstacle_in_sweep", "sweep_pose": null}
+{"sim_s": 204.199, "event": "survey_target_rejected", "goal": [44.69795934860372, 18.220408875289674, -3.1345432811343517], "reason": "moving_obstacle_in_sweep", "sweep_pose": null}
+{"sim_s": 208.719, "event": "survey_target_rejected", "goal": [48.404234307602486, 18.197460157927868, 2.1142680016606503], "reason": "moving_obstacle_in_sweep", "sweep_pose": null}
+{"sim_s": 245.217, "event": "survey_target_rejected", "goal": [47.17217966129788, 18.373644180728487, -3.136199139787184], "reason": "moving_obstacle_in_sweep", "sweep_pose": null}

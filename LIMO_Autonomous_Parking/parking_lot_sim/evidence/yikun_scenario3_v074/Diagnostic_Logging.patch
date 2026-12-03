@@ -1,0 +1,24 @@
+--- parking_mission.py
++++ parking_mission.py
+@@ -774,4 +774,10 @@
+         for stamp, centres in history:
+             if any(in_box(centres, point, bounds).any() for point in samples):
+                 stamps.append(stamp)
++        if getattr(self, "phase", None) == "confirming_bay":
++            self.event("motion_path_diagnostic", tracking_updates=len(stamps),
++                       qualifying_span_s=stamps[-1]-stamps[0] if stamps else 0.0,
++                       history_updates=len(history), stopped_since_s=self.pending_stop_stamp,
++                       path_start=[legs[0][1][0].x, legs[0][1][0].y, legs[0][1][0].yaw],
++                       path_end=[legs[-1][1][-1].x, legs[-1][1][-1].y, legs[-1][1][-1].yaw])
+         return len(stamps) >= 3 and stamps[-1]-stamps[0] >= 0.35
+@@ -1217,6 +1223,10 @@
+             if inside:
+                 crossing.append(stamp)
+                 moving_points.extend(inside)
++        self.event("inspection_motion_diagnostic", station=name,
++                   observation_started_s=self.inspection_since, tracking_updates=len(crossing),
++                   qualifying_span_s=crossing[-1]-crossing[0] if crossing else 0.0,
++                   history_updates=len(self.motion_history), anchor_odom=[anchor.x,anchor.y,anchor.yaw])
+         if len(crossing) >= 5 and crossing[-1]-crossing[0] >= 0.45:
+             crossing_zone = transform(Point(0, -5.1, 0, 0), origin)
+             self.show_inspection(name, "Rejected | pedestrian crossing at entrance",

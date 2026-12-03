@@ -1,0 +1,11 @@
+test_four_updates_can_trigger_in_exploration (__main__.MotionPolicyTests.test_four_updates_can_trigger_in_exploration) ... ok
+test_motion_outside_the_path_does_not_trigger (__main__.MotionPolicyTests.test_motion_outside_the_path_does_not_trigger) ... ok
+test_old_updates_outside_memory_do_not_trigger (__main__.MotionPolicyTests.test_old_updates_outside_memory_do_not_trigger) ... ok
+test_three_updates_over_required_span_trigger (__main__.MotionPolicyTests.test_three_updates_over_required_span_trigger) ... ok
+test_three_updates_with_short_span_do_not_trigger (__main__.MotionPolicyTests.test_three_updates_with_short_span_do_not_trigger) ... ok
+test_two_updates_do_not_trigger (__main__.MotionPolicyTests.test_two_updates_do_not_trigger) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK

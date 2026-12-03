@@ -1,0 +1,15 @@
+{
+  "status": "interrupted",
+  "reason": "launch_stopped_before_completion",
+  "sim_s": 124.07100000000001,
+  "first_lap_completed": false,
+  "inspections": {
+    "1": "entry_sweep_blocked_or_unobserved",
+    "2": "mouth_too_narrow",
+    "3": "no_feasible_reverse_connection"
+  },
+  "inspection_schema": "numbered",
+  "course_rejoins": 0,
+  "course_mode": "single_pass",
+  "parking_station": null
+}

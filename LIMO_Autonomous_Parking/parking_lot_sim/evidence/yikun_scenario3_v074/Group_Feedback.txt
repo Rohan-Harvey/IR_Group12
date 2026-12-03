@@ -1,0 +1,13 @@
+I completed my moving-obstacle/stopping checks on v0.7.4 (3 December).
+In the historical single_pass workflow, Scenario 3 stopped near world rear-axle
+position (14.0372, 8.6452) m and observed for 2.58 s. It recorded 2 qualifying
+entrance-motion updates spanning 0.10 s, below both the 5-update and 0.45 s
+requirements. It skipped the bay with no_feasible_reverse_connection.
+I also tested the new default explore mode: five survey routes were rejected
+with moving_obstacle_in_sweep, but no candidate-bay confirmation or
+moving_obstacle_in_mouth bay rejection was observed before I stopped the run
+at 258.313 s. This does not confirm the default-mode Scenario 3 bay-skip behaviour.
+The two modes use different criteria: explore needs 3 updates over 0.35 s,
+whereas historical single_pass still needs 5 over 0.45 s. The five route
+rejections are not five motion updates. All 92 supplied tests and 6 added
+policy boundary checks passed. Evidence, logging patch and limitations are attached.
