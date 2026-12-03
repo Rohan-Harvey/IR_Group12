@@ -1,0 +1,50 @@
+Scenario 3: moving obstacles and stopping
+Project: LIMO Autonomous Parking v0.7.3
+Environment: Ubuntu 24.04 / WSL2, ROS 2 Jazzy, Gazebo Harmonic
+Command: bash run_autonomous.sh gui:=false rviz:=false
+Course mode: default single_pass; numbered inspection station 3.
+Source run: /home/yikun/robotics/group12_v073/LIMO_Autonomous_Parking/parking_lot_sim/results/20261201T110304_398965Z
+
+Observed results (diagnostic repeat; two runs in total)
+Inspection started at 119.600 s simulation time.
+The station decision was logged at 121.937 s, 2.337 s later.
+Lowest-speed sampled observation: t=119.732 s;
+world rear-axle position x=14.0724 m, y=8.6392 m;
+measured odometry forward speed=0.000000 m/s;
+requested forward speed=0.0 m/s; final forward command=0.0 m/s.
+These are sampled values; CSV timestamps are not exact phase-transition timestamps.
+
+Actual station decision: no_feasible_reverse_connection.
+Final poses fitting: 81; straight sweeps clear: 81.
+The vehicle resumed single_pass_search after this rejection.
+Qualifying entrance-motion updates: 4 (explicit diagnostic count).
+Qualifying update time span: 1.200 s.
+Motion-history entries retained at decision: 29.
+Processed motion-scan callbacks observed during the inspection: 10.
+These callback and motion-history counts are different from qualifying entrance updates.
+
+Assessment
+The car stopped to inspect station 3 and subsequently skipped it. However, this run
+does not demonstrate the required moving-obstacle rejection: the reported reason
+was no_feasible_reverse_connection, not moving_obstacle_in_mouth. Scenario 3's
+moving-obstacle behaviour therefore remains unverified in this run.
+The 1.200 s span passed the duration requirement, but 4 updates failed the count
+requirement. This explains why the moving-obstacle rejection branch was not taken.
+The implementation requires at least five qualifying motion-history updates
+spanning at least 0.45 s for moving_obstacle_in_mouth; this threshold is not a
+measured update count. Diagnostic logging confirms the qualifying count in this repeat run. The underlying
+cause of insufficient qualifying motion needs investigation by the navigation owner;
+this test does not establish that the pedestrian was absent or stationary.
+
+Evidence: Scenario3_Events.jsonl and Scenario3_Samples.csv.
+Only diagnostic event logging was added to parking_mission.py for this repeat run.
+Decision thresholds, world configuration and motion commands were unchanged.
+The original script was restored after evidence collection.
+The first run also rejected station 3 for no_feasible_reverse_connection,
+but did not log a qualifying update count. Its evidence is in first_run/.
+
+Suggested follow-up for the navigation owner
+Check scan delivery, cluster tracking continuity and entrance-region membership.
+Consider testing a longer observation interval while keeping the five-update
+criterion, and compare repeatability before changing production behaviour.
+Do not classify this rejection as a successful moving-obstacle test.

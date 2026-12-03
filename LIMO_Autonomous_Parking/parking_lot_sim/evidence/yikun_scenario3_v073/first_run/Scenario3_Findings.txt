@@ -1,0 +1,34 @@
+Scenario 3: moving obstacles and stopping
+Project: LIMO Autonomous Parking v0.7.3
+Environment: Ubuntu 24.04 / WSL2, ROS 2 Jazzy, Gazebo Harmonic
+Command: bash run_autonomous.sh rviz:=false
+Course mode: default single_pass; numbered inspection station 3.
+Source run: /home/yikun/robotics/group12_v073/LIMO_Autonomous_Parking/parking_lot_sim/results/20261201T105606_445382Z
+
+Observed results (one run only)
+Inspection started at 111.500 s simulation time.
+The station decision was logged at 113.756 s, 2.256 s later.
+Lowest-speed sampled observation: t=111.6 s;
+world rear-axle position x=14.0857 m, y=8.6241 m;
+measured odometry forward speed=0.000000 m/s;
+requested forward speed=0.0 m/s; final forward command=0.0 m/s.
+These are sampled values; CSV timestamps are not exact phase-transition timestamps.
+
+Actual station decision: no_feasible_reverse_connection.
+Final poses fitting: 81; straight sweeps clear: 72.
+The vehicle resumed single_pass_search after this rejection.
+Motion update count: NOT RECORDED in this station's inspection event.
+An absent tracking_updates field does not establish a count of zero.
+
+Assessment
+The car stopped to inspect station 3 and subsequently skipped it. However, this run
+does not demonstrate the required moving-obstacle rejection: the reported reason
+was no_feasible_reverse_connection, not moving_obstacle_in_mouth. Scenario 3's
+moving-obstacle behaviour therefore remains unverified in this run.
+The implementation requires at least five qualifying motion-history updates
+spanning at least 0.45 s for moving_obstacle_in_mouth; this threshold is not a
+measured update count. Additional diagnostic logging and a repeat run are needed
+to determine why the motion criterion was not triggered.
+
+Evidence: Scenario3_Events.jsonl and Scenario3_Samples.csv.
+No controller thresholds or project source files were changed for this test.

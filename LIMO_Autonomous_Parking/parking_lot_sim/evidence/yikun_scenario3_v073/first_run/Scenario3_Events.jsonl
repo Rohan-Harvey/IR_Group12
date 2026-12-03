@@ -1,0 +1,6 @@
+{"sim_s": 111.5, "event": "inspecting", "detail": "Checking the approach for test scenario 3."}
+{"sim_s": 113.28, "event": "particle_tracking", "sensor_stamp": 113.2, "map_laser_pose": [37.760780088476146, 17.517302303165014, -2.9525728687817216], "odom_laser_pose": [42.8958944825282, 16.824955090352052, -2.914228116337867], "cluster_mass": 1.0, "scan_match": 0.7527955884327104, "active_map_from_odom": [-5.8200929922440245, 2.386629093136719, -0.04005631695029921]}
+{"sim_s": 113.756, "event": "aperture_measurement", "station": 3, "final_poses_fitting": 81, "straight_sweeps_clear": 72, "observed_mouth_width_m": null, "required_width_m": 2.7600139329217543, "mouth_probes_blocked": 0, "mouth_probes": 9, "occupied_final_poses": 0, "occupied_entry_sweeps": 9}
+{"sim_s": 113.756, "event": "inspection_visualized", "station": 3, "label": "Rejected | entry sweep obstructed", "body_outlines": 1, "tracked_returns": 0}
+{"sim_s": 113.756, "event": "inspection", "station": 3, "decision": "no_feasible_reverse_connection", "final_poses_fitting": 81, "straight_sweeps_clear": 72}
+{"sim_s": 114.3, "event": "single_pass_search", "detail": "Mapping and checking bays on the first pass."}

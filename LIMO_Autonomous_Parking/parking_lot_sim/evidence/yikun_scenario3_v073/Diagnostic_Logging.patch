@@ -1,0 +1,27 @@
+--- parking_mission.py
++++ parking_mission.py
+@@ -184,6 +184,11 @@
+         hits = np.asarray([(x, y) for x, y, hit in rays if hit]).reshape(-1, 2)
+         self.moving_returns.update(hits, stamp)
+         moving = self.moving_returns.active(stamp)
++        if self.phase == "inspecting":
++            self.event("motion_diagnostic", sensor_stamp=stamp, hit_count=len(hits),
++                       track_count=len(self.moving_returns.tracks),
++                       moving_centers=[] if moving is None else moving[:, 0].tolist(),
++                       track_speeds=[float(np.linalg.norm(v)) for _, v, _ in self.moving_returns.tracks])
+         if moving is not None and moving.size:
+             self.motion_history.append((stamp, moving[:, 0].copy()))
+         while self.motion_history and stamp-self.motion_history[0][0] > 5.0:
+@@ -880,6 +885,12 @@
+             if inside:
+                 crossing.append(stamp)
+                 moving_points.extend(inside)
++        self.event("inspection_motion_diagnostic", station=name,
++                   observation_started_s=self.inspection_since,
++                   tracking_updates=len(crossing),
++                   qualifying_span_s=crossing[-1]-crossing[0] if crossing else 0.0,
++                   history_updates=len(self.motion_history),
++                   anchor_odom=[anchor.x, anchor.y, anchor.yaw])
+         if len(crossing) >= 5 and crossing[-1]-crossing[0] >= 0.45:
+             crossing_zone = transform(Point(0, -5.1, 0, 0), origin)
+             self.show_inspection(name, "Rejected | pedestrian crossing at entrance",
